@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth is-loading">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -105,11 +105,41 @@
     }
 
     html, body { background-color: var(--bg); }
+    html.is-loading, html.is-loading body { overflow: hidden; height: 100%; }
     body {
         color: var(--ink);
         background-color: var(--bg);
         overflow-x: hidden;
         transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    /* ============ PRELOADER — "boot sequence" ============ */
+    #preloader {
+        position: fixed; inset: 0; z-index: 10000;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--bg);
+        transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #preloader::before {
+        content: ''; position: absolute; inset: 0;
+        background-image:
+            linear-gradient(var(--line-soft) 1px, transparent 1px),
+            linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+        background-size: 32px 32px;
+        opacity: 0.5;
+    }
+    #preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .preloader-inner { position: relative; text-align: center; width: 240px; }
+    .preloader-mark { width: 34px; height: 34px; margin: 0 auto 1.25rem; color: var(--cyan); opacity: 0.9; }
+    .preloader-mark circle, .preloader-mark path { fill: none; stroke: currentColor; stroke-width: 1.2; }
+    .preloader-mark .spin { transform-origin: 50% 50%; animation: preloaderSpin 2.4s linear infinite; }
+    .preloader-label { font-family: theme('fontFamily.mono'); font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 1rem; }
+    .preloader-bar { width: 100%; height: 2px; background: var(--line-soft); position: relative; overflow: hidden; }
+    .preloader-bar-fill { position: absolute; inset: 0 auto 0 0; width: 0%; background: var(--cyan); box-shadow: 0 0 8px rgba(var(--cyan-rgb),0.7); transition: width 0.15s linear; }
+    .preloader-pct { font-family: theme('fontFamily.mono'); font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); margin-top: 0.85rem; }
+    @keyframes preloaderSpin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+        .preloader-mark .spin { animation: none !important; }
     }
     body.has-fine-pointer { cursor: none; }
     body.has-fine-pointer a, body.has-fine-pointer button { cursor: none; }
@@ -223,10 +253,26 @@
     .visual-slot:hover img { filter: grayscale(0%) saturate(1) contrast(1); transform: scale(1.045); }
     .visual-slot img.broken { display: none; }
     .visual-slot__fallback {
-        position: absolute; inset: 0;
+        position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s ease;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;
         text-align: center; padding: 1.5rem;
     }
+    .visual-slot img.broken ~ .visual-slot__fallback { opacity: 1; }
+    /* Dispatch cards tint their fallback icon by platform instead of the default ink tone */
+    .visual-slot[data-platform="substack"] .visual-slot__fallback i { color: var(--amber); }
+    .visual-slot[data-platform="youtube"] .visual-slot__fallback i { color: var(--cyan); }
+
+    /* Small corner badge on the image box itself — only present on dispatch/media cards,
+       so the visual slot reads as "editorial" at a glance even before the title loads. */
+    .visual-slot__platform-badge {
+        position: absolute; top: 12px; left: 12px; z-index: 6; pointer-events: none;
+        display: inline-flex; align-items: center; gap: 0.35rem;
+        font-family: theme('fontFamily.mono'); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+        padding: 0.35rem 0.65rem; border: 1px solid var(--line); color: var(--ink-dim);
+        background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(4px);
+    }
+    .visual-slot__platform-badge[data-platform="substack"] { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); }
+    .visual-slot__platform-badge[data-platform="youtube"] { color: var(--cyan); border-color: color-mix(in srgb, var(--cyan) 45%, var(--line)); }
     .visual-slot__fallback::before {
         content: ''; position: absolute; inset: -20%;
         background:
@@ -269,6 +315,68 @@
         padding: 0.3rem 0.65rem; transition: border-color 0.25s, color 0.25s;
     }
     .chip:hover { border-color: var(--cyan); color: var(--ink); }
+
+    /* ============ PROJECT FILTER BAR (Sheet 04 only) ============ */
+    .filter-btn {
+        display: inline-flex; align-items: center; gap: 0.45rem;
+        font-family: theme('fontFamily.mono'); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--ink-dim); background: var(--surface); border: 1px solid var(--line);
+        padding: 0.55rem 0.9rem; transition: border-color 0.25s, color 0.25s, background 0.25s;
+        white-space: nowrap;
+    }
+    .filter-btn:hover { border-color: var(--cyan); color: var(--ink); }
+    .filter-btn .filter-count { opacity: 0.6; }
+    .filter-btn.active { border-color: var(--cyan); background: var(--cyan); color: var(--bg); }
+    .filter-btn.active .filter-count { opacity: 0.8; }
+
+    /* On-card classification tags — cyan = hardware/lab, amber = data/computation */
+    .tag-pill {
+        display: inline-flex; align-items: center; gap: 0.35rem;
+        font-family: theme('fontFamily.mono'); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+        padding: 0.28rem 0.6rem 0.28rem 0.5rem; border: 1px solid var(--line);
+        color: var(--ink-dim); background: var(--surface2);
+        transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .tag-pill i { font-size: 12px; }
+    .tag-pill[data-tag="hardware"] { border-color: color-mix(in srgb, var(--cyan) 45%, var(--line)); color: var(--cyan); }
+    .tag-pill[data-tag="data"] { border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); color: var(--amber); }
+    .tag-pill[data-tag="coding"] { border-color: color-mix(in srgb, var(--cyan) 45%, var(--line)); color: var(--cyan); }
+    .tag-pill[data-tag="gis"] { border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); color: var(--amber); }
+    .tag-pill[data-tag="social"] { border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); color: var(--amber); }
+    .tag-pill.tag-pill--match {
+        color: var(--bg); background: currentColor; box-shadow: 0 0 0 1px currentColor;
+    }
+    .tag-pill[data-tag="hardware"].tag-pill--match,
+    .tag-pill[data-tag="coding"].tag-pill--match { background: var(--cyan); border-color: var(--cyan); }
+    .tag-pill[data-tag="data"].tag-pill--match,
+    .tag-pill[data-tag="gis"].tag-pill--match,
+    .tag-pill[data-tag="social"].tag-pill--match { background: var(--amber); border-color: var(--amber); }
+    .tag-pill.tag-pill--match span { color: var(--bg); }
+    .tag-pill span { color: inherit; }
+
+    .project-card { transition: opacity 0.3s ease; }
+    .project-card[hidden] { display: none; }
+
+    /* Pagination — "sheet index" flip control under the project stack */
+    .pagination-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 38px; height: 38px; border: 1px solid var(--line); color: var(--ink-dim);
+        background: var(--surface); transition: border-color 0.25s, color 0.25s, opacity 0.25s;
+    }
+    .pagination-btn:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+    .pagination-btn:disabled { opacity: 0.3; cursor: default; }
+
+    /* ============ DISPATCH / MEDIA — platform badge ============
+       Dispatches now live inside the Key Projects stack as full project-cards; this small
+       badge is the piece that still marks them out as media rather than R&D, reused above
+       the title (text badge) and pinned to the corner of the image box (.visual-slot__platform-badge). */
+    .dispatch-platform {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        font-family: theme('fontFamily.mono'); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+        padding: 0.3rem 0.6rem; margin-bottom: 1rem; border: 1px solid var(--line); color: var(--ink-dim);
+    }
+    .dispatch-platform[data-platform="substack"] { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); }
+    .dispatch-platform[data-platform="youtube"] { color: var(--cyan); border-color: color-mix(in srgb, var(--cyan) 45%, var(--line)); }
 
     /* Teleprinter cursor */
     .tele-cursor, .tele-cursor-inline { display: inline-block; width: 0.55em; height: 1em; background: var(--amber); margin-left: 2px; vertical-align: -0.15em; animation: blink 1s step-end infinite; }
@@ -464,6 +572,60 @@
 </head>
 <body class="antialiased font-sans">
 
+<!-- PRELOADER -->
+<div id="preloader" role="status" aria-live="polite" aria-label="Loading portfolio">
+    <div class="preloader-inner">
+        <svg class="preloader-mark" viewBox="0 0 34 34" aria-hidden="true">
+            <circle class="spin" cx="17" cy="17" r="13" stroke-dasharray="16 12" />
+            <path d="M17 4v6M17 24v6M4 17h6M24 17h6" />
+        </svg>
+        <div class="preloader-label">Booting portfolio<span class="tele-cursor-inline"></span></div>
+        <div class="preloader-bar"><div class="preloader-bar-fill" id="preloader-fill"></div></div>
+        <div class="preloader-pct" id="preloader-pct">00%</div>
+    </div>
+</div>
+<script>
+(function () {
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fill = document.getElementById('preloader-fill');
+    var pct = document.getElementById('preloader-pct');
+    var pre = document.getElementById('preloader');
+    var done = false;
+
+    function finish() {
+        if (done) return;
+        done = true;
+        document.documentElement.classList.remove('is-loading');
+        pre.classList.add('hidden');
+        setTimeout(function () { pre.remove(); }, 600);
+    }
+
+    if (reduceMotion) {
+        fill.style.width = '100%';
+        pct.textContent = '100%';
+        setTimeout(finish, 150);
+        return;
+    }
+
+    var progress = 0;
+    function tick() {
+        progress += Math.random() * 18 + 6;
+        if (progress >= 100) progress = 100;
+        fill.style.width = progress + '%';
+        pct.textContent = String(Math.floor(progress)).padStart(2, '0') + '%';
+        if (progress < 100) {
+            setTimeout(tick, 90 + Math.random() * 90);
+        } else {
+            setTimeout(finish, 250);
+        }
+    }
+    tick();
+
+    // Hard fallback so the site is never blocked for long if something stalls
+    setTimeout(finish, 2500);
+})();
+</script>
+
 <div id="cursor-dot" class="hidden md:block"></div>
 <div id="cursor-ring" class="hidden md:block"></div>
 <div class="blueprint-grid"></div>
@@ -509,10 +671,12 @@
         <span><i class="ph ph-graduation-cap"></i>Graduating August 2026</span>
         <span><i class="ph ph-keyboard"></i>Typing speed 77 WPM</span>
         <span><i class="ph ph-target"></i>Open to materials · embedded · data roles</span>
+        <span><i class="ph ph-target"></i>Also scanning: microscopy · meteorology · journalism</span>
         <span><i class="ph ph-radio"></i>Signal log // Manila, PH</span>
         <span><i class="ph ph-graduation-cap"></i>Graduating August 2026</span>
         <span><i class="ph ph-keyboard"></i>Typing speed 77 WPM</span>
         <span><i class="ph ph-target"></i>Open to materials · embedded · data roles</span>
+        <span><i class="ph ph-target"></i>Also scanning: microscopy · meteorology · journalism</span>
     </div>
 </div>
 
@@ -715,24 +879,40 @@
 
 <!-- PROJECTS -->
 <section class="pb-24 md:pb-32 px-5 md:px-6 max-w-7xl mx-auto relative z-10" id="projects">
-    <div class="mb-20 reveal">
-        <div class="sheet-label font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 04 // Research &amp; Development</div>
+    <div class="mb-10 reveal">
+        <div class="sheet-label font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 04 // Research, Builds &amp; Field Notes</div>
         <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight text-ink">Key Projects</h2>
-        <p class="text-ink-dim font-light mt-4 max-w-xl text-sm md:text-base">These are projects I worked on in my University.</p>
+        <p class="text-ink-dim font-light mt-4 max-w-xl text-sm md:text-base">R&amp;D from my University work, plus writing and video from the field. Filter by track to jump straight to relevant evidence.</p>
     </div>
 
-    <div class="space-y-28 md:space-y-32">
+    <!-- TRACK FILTERS — scoped to Key Projects only. Counts/chips are rebuilt from data-tags
+         on the .project-card elements below, so adding a new card with a new tag (e.g.
+         data-tags="hardware gis") automatically grows this bar — nothing to wire up by hand.
+         Static markup below is just the pre-JS first paint; buildFilters() replaces it on load. -->
+    <div class="flex flex-wrap gap-2 mb-14 reveal" id="project-filters" role="group" aria-label="Filter projects by track">
+        <button type="button" class="filter-btn active interactive-target" data-filter="all">All Systems <span class="filter-count">[6]</span></button>
+        <button type="button" class="filter-btn interactive-target" data-filter="hardware">Hardware &amp; Lab <span class="filter-count">[3]</span></button>
+        <button type="button" class="filter-btn interactive-target" data-filter="data">Data &amp; Computation <span class="filter-count">[2]</span></button>
+        <button type="button" class="filter-btn interactive-target" data-filter="coding">Coding &amp; Development <span class="filter-count">[1]</span></button>
+        <button type="button" class="filter-btn interactive-target" data-filter="social">Social &amp; Media <span class="filter-count">[3]</span></button>
+    </div>
+
+    <div class="space-y-28 md:space-y-32" id="project-list">
 
         <!-- Project 1 -->
-        <div class="project-card group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center interactive-target">
-            <div class="lg:col-span-7 reveal order-2 lg:order-1">
+        <div class="project-card group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center interactive-target reveal" data-tags="hardware">
+            <div class="lg:col-span-7 order-2 lg:order-1">
                 <a href="https://drive.google.com/drive/folders/1-RwEviJy6BoWSv2lyErL8YcLDU_f5C6b?usp=drive_link" target="_blank" rel="noopener" class="visual-slot bracket-frame interactive-target" aria-label="Open the SEM Analysis of Lip Products write-up">
-                    <img src="assets/projects/lipstick_bangketa_preview.png" alt="SEM elemental distribution map of a lip product sample" onerror="this.classList.add('broken')">
+                    <img src="assets/projects/lipstick_bangketa_preview.png" alt="SEM elemental distribution map of a lip product sample">
+                    <div class="visual-slot__fallback"><i class="ph ph-flask"></i><span>Materials Characterization</span></div>
                     <span class="hover-tag" aria-hidden="true">peek inside →</span>
                 </a>
             </div>
-            <div class="lg:col-span-5 reveal reveal-delay-1 order-1 lg:order-2">
-                <div class="font-mono text-cyan text-xs mb-4 tracking-wider uppercase">2024 // Materials Characterization</div>
+            <div class="lg:col-span-5 order-1 lg:order-2">
+                <div class="font-mono text-cyan text-xs mb-3 tracking-wider uppercase">2024 // Materials Characterization</div>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="tag-pill" data-tag="hardware"><i class="ph ph-flask"></i><span>Hardware &amp; Lab</span></span>
+                </div>
                 <a href="https://drive.google.com/drive/folders/1-RwEviJy6BoWSv2lyErL8YcLDU_f5C6b?usp=drive_link" target="_blank" rel="noopener" class="project-title-link interactive-target inline-block">
                     <h3 class="font-display text-2xl md:text-3xl font-bold mb-4 text-ink inline-flex items-center gap-2">
                         SEM Analysis of Lip Products
@@ -749,9 +929,13 @@
         </div>
 
         <!-- Project 2 -->
-        <div class="project-card group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center interactive-target">
-            <div class="lg:col-span-5 reveal order-1">
-                <div class="font-mono text-cyan text-xs mb-4 tracking-wider uppercase">2025–2026 // Materials Science</div>
+        <div class="project-card group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center interactive-target reveal" data-tags="hardware data">
+            <div class="lg:col-span-5 order-1">
+                <div class="font-mono text-cyan text-xs mb-3 tracking-wider uppercase">2025–2026 // Materials Science</div>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="tag-pill" data-tag="hardware"><i class="ph ph-flask"></i><span>Hardware &amp; Lab</span></span>
+                    <span class="tag-pill" data-tag="data"><i class="ph ph-chart-line-up"></i><span>Data &amp; Computation</span></span>
+                </div>
                 <a href="https://drive.google.com/drive/folders/179aT2DTkeTuIGFnqay83uovloHhZO5Mp?usp=sharing" target="_blank" rel="noopener" class="project-title-link interactive-target inline-block">
                     <h3 class="font-display text-2xl md:text-3xl font-bold mb-4 text-ink inline-flex items-center gap-2">
                         Biodegradable Cleaning Mats
@@ -765,24 +949,31 @@
                     <span class="chip">Team Lead</span><span class="chip">SEM Imaging</span><span class="chip">Quantitative Research</span>
                 </div>
             </div>
-            <div class="lg:col-span-7 reveal reveal-delay-1 order-2">
+            <div class="lg:col-span-7 order-2">
                 <a href="https://drive.google.com/drive/folders/179aT2DTkeTuIGFnqay83uovloHhZO5Mp?usp=sharing" target="_blank" rel="noopener" class="visual-slot bracket-frame interactive-target" aria-label="Open the Biodegradable Cleaning Mats write-up">
-                    <img src="assets/projects/banana_fiber_preview.jpg" alt="Microscopic imaging of banana fiber cleaning mat" onerror="this.classList.add('broken')">
+                    <img src="assets/projects/banana_fiber_preview.jpg" alt="Microscopic imaging of banana fiber cleaning mat">
+                    <div class="visual-slot__fallback"><i class="ph ph-chart-line-up"></i><span>Materials Science</span></div>
                     <span class="hover-tag" aria-hidden="true">heyyy, click me →</span>
                 </a>
             </div>
         </div>
 
         <!-- Project 3 -->
-        <div class="project-card group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center interactive-target">
-            <div class="lg:col-span-7 reveal order-2 lg:order-1">
+        <div class="project-card group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center interactive-target reveal" data-tags="hardware data coding">
+            <div class="lg:col-span-7 order-2 lg:order-1">
                 <a href="https://drive.google.com/drive/folders/1AOMnoIYVVM_3coxaaFiTNTHyyJcVTvNS?usp=drive_link" target="_blank" rel="noopener" class="visual-slot bracket-frame interactive-target" aria-label="Open the W.A.P. Prototype write-up">
-                    <img src="assets/projects/wap_preview.jpg" alt="W.A.P. Arduino-based weather monitoring prototype" onerror="this.classList.add('broken')">
+                    <img src="assets/projects/wap_preview.jpg" alt="W.A.P. Arduino-based weather monitoring prototype">
+                    <div class="visual-slot__fallback"><i class="ph ph-cpu"></i><span>Hardware &amp; IoT</span></div>
                     <span class="hover-tag" aria-hidden="true">check the specs →</span>
                 </a>
             </div>
-            <div class="lg:col-span-5 reveal reveal-delay-1 order-1 lg:order-2">
-                <div class="font-mono text-cyan text-xs mb-4 tracking-wider uppercase">2025 // Hardware &amp; IoT</div>
+            <div class="lg:col-span-5 order-1 lg:order-2">
+                <div class="font-mono text-cyan text-xs mb-3 tracking-wider uppercase">2025 // Hardware &amp; IoT</div>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="tag-pill" data-tag="hardware"><i class="ph ph-flask"></i><span>Hardware &amp; Lab</span></span>
+                    <span class="tag-pill" data-tag="data"><i class="ph ph-chart-line-up"></i><span>Data &amp; Computation</span></span>
+                    <span class="tag-pill" data-tag="coding"><i class="ph ph-code"></i><span>Coding &amp; Development</span></span>
+                </div>
                 <a href="https://drive.google.com/drive/folders/1AOMnoIYVVM_3coxaaFiTNTHyyJcVTvNS?usp=drive_link" target="_blank" rel="noopener" class="project-title-link interactive-target inline-block">
                     <h3 class="font-display text-2xl md:text-3xl font-bold mb-4 text-ink inline-flex items-center gap-2">
                         W.A.P. Prototype
@@ -798,6 +989,110 @@
             </div>
         </div>
 
+        <!-- Dispatch 1 (Substack) — same project-card anatomy as the R&D work above, so it
+             sits in the same rhythm, but the platform badge + amber accent + 'social' tag-pill
+             mark it out as media rather than lab work. Replace href/title/excerpt with a real post. -->
+        <div class="project-card group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center interactive-target reveal" data-tags="social">
+            <div class="lg:col-span-5 order-1">
+                <span class="dispatch-platform" data-platform="substack"><i class="ph ph-quotes"></i>Substack</span>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="tag-pill" data-tag="social"><i class="ph ph-megaphone"></i><span>Social &amp; Media</span></span>
+                </div>
+                <a href="https://substack.com" target="_blank" rel="noopener" class="project-title-link interactive-target inline-block">
+                    <h3 class="font-display text-2xl md:text-3xl font-bold mb-4 text-ink inline-flex items-center gap-2">
+                        [Substack post title]
+                        <i class="ph ph-arrow-up-right arrow-hint text-xl opacity-0"></i>
+                    </h3>
+                </a>
+                <p class="text-ink-dim font-light mb-6 text-sm md:text-base leading-relaxed">
+                    One or two lines summarizing what the piece is about, written the way you'd pitch it to an editor. Swap this and the title above for a real dispatch.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="chip">Long-form</span><span class="chip">Science Writing</span>
+                </div>
+            </div>
+            <div class="lg:col-span-7 order-2">
+                <a href="https://substack.com" target="_blank" rel="noopener" class="visual-slot bracket-frame interactive-target" data-platform="substack" aria-label="Read [Substack post title] on Substack">
+                    <img src="assets/dispatches/substack_1_preview.jpg" alt="">
+                    <span class="visual-slot__platform-badge" data-platform="substack"><i class="ph ph-quotes"></i>Substack</span>
+                    <div class="visual-slot__fallback"><i class="ph ph-quotes"></i><span>Substack Essay</span></div>
+                    <span class="hover-tag" aria-hidden="true">read on Substack →</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Dispatch 2 (YouTube) -->
+        <div class="project-card group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center interactive-target reveal" data-tags="social">
+            <div class="lg:col-span-7 order-2 lg:order-1">
+                <a href="https://youtube.com" target="_blank" rel="noopener" class="visual-slot bracket-frame interactive-target" data-platform="youtube" aria-label="Watch [Video title] on YouTube">
+                    <img src="assets/dispatches/youtube_1_preview.jpg" alt="">
+                    <span class="visual-slot__platform-badge" data-platform="youtube"><i class="ph ph-youtube-logo"></i>YouTube</span>
+                    <div class="visual-slot__fallback"><i class="ph ph-youtube-logo"></i><span>Video</span></div>
+                    <span class="hover-tag" aria-hidden="true">watch on YouTube →</span>
+                </a>
+            </div>
+            <div class="lg:col-span-5 order-1 lg:order-2">
+                <span class="dispatch-platform" data-platform="youtube"><i class="ph ph-youtube-logo"></i>YouTube</span>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="tag-pill" data-tag="social"><i class="ph ph-megaphone"></i><span>Social &amp; Media</span></span>
+                </div>
+                <a href="https://youtube.com" target="_blank" rel="noopener" class="project-title-link interactive-target inline-block">
+                    <h3 class="font-display text-2xl md:text-3xl font-bold mb-4 text-ink inline-flex items-center gap-2">
+                        [Video title]
+                        <i class="ph ph-arrow-up-right arrow-hint text-xl opacity-0"></i>
+                    </h3>
+                </a>
+                <p class="text-ink-dim font-light mb-6 text-sm md:text-base leading-relaxed">
+                    One or two lines describing the video — what it covers and why it's worth a watch. Swap this and the title above for a real upload.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="chip">Video</span><span class="chip">Presenting</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dispatch 3 (Substack) -->
+        <div class="project-card group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center interactive-target reveal" data-tags="social">
+            <div class="lg:col-span-5 order-1">
+                <span class="dispatch-platform" data-platform="substack"><i class="ph ph-quotes"></i>Substack</span>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="tag-pill" data-tag="social"><i class="ph ph-megaphone"></i><span>Social &amp; Media</span></span>
+                </div>
+                <a href="https://substack.com" target="_blank" rel="noopener" class="project-title-link interactive-target inline-block">
+                    <h3 class="font-display text-2xl md:text-3xl font-bold mb-4 text-ink inline-flex items-center gap-2">
+                        [Substack post title]
+                        <i class="ph ph-arrow-up-right arrow-hint text-xl opacity-0"></i>
+                    </h3>
+                </a>
+                <p class="text-ink-dim font-light mb-6 text-sm md:text-base leading-relaxed">
+                    One or two lines summarizing what the piece is about, written the way you'd pitch it to an editor. Swap this and the title above for a real dispatch.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="chip">Reporting</span><span class="chip">Editorial</span>
+                </div>
+            </div>
+            <div class="lg:col-span-7 order-2">
+                <a href="https://substack.com" target="_blank" rel="noopener" class="visual-slot bracket-frame interactive-target" data-platform="substack" aria-label="Read [Substack post title] on Substack">
+                    <img src="assets/dispatches/substack_2_preview.jpg" alt="">
+                    <span class="visual-slot__platform-badge" data-platform="substack"><i class="ph ph-quotes"></i>Substack</span>
+                    <div class="visual-slot__fallback"><i class="ph ph-quotes"></i><span>Substack Essay</span></div>
+                    <span class="hover-tag" aria-hidden="true">read on Substack →</span>
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PAGINATION — hidden by JS whenever the active filter fits on one page. With 6 cards
+         now in the stack (3 R&D + 3 dispatches) "All Systems" activates page 2 on its own. -->
+    <div class="flex items-center justify-center gap-6 mt-16 md:mt-20" id="projects-pagination" hidden>
+        <button type="button" id="projects-prev" class="pagination-btn interactive-target" aria-label="Previous page of projects" disabled>
+            <i class="ph ph-arrow-left"></i>
+        </button>
+        <span class="font-mono text-xs tracking-widest uppercase text-ink-dim" id="projects-page-indicator">Page 01 / 01</span>
+        <button type="button" id="projects-next" class="pagination-btn interactive-target" aria-label="Next page of projects" disabled>
+            <i class="ph ph-arrow-right"></i>
+        </button>
     </div>
 </section>
 
@@ -835,13 +1130,13 @@
         <!-- Item 2 -->
         <div class="relative md:grid md:grid-cols-2 gap-8 items-center interactive-target reveal reveal-delay-1">
             <div class="absolute left-[-5px] top-1 md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 w-[10px] h-[10px] bg-bg border border-line rounded-full z-10"></div>
-            <div class="pl-8 md:pl-0 md:text-right md:pr-12 md:order-1 order-2 mt-2 md:mt-0 text-sm md:text-base text-ink-dim font-light leading-relaxed">
-                <span class="block font-mono text-xs text-amber mb-2 tracking-wider">2024 – 2025</span>
-                Directed internal and external communications, translating physics concepts and faculty events into accessible visual content for cross-functional stakeholder engagement. Planned and coordinated academic seminars and workshops with the student council and faculty.
-            </div>
-            <div class="pl-8 md:pl-12 md:order-2 order-1">
+            <div class="pl-8 md:pl-12 md:order-2">
                 <h4 class="text-xl font-display font-bold text-ink">Public Relations Officer</h4>
                 <div class="font-mono text-cyan text-xs mt-1">EARIST Applied Physics Society</div>
+            </div>
+            <div class="pl-8 md:pl-0 md:text-right md:pr-12 md:order-1 mt-2 md:mt-0 text-sm md:text-base text-ink-dim font-light leading-relaxed">
+                <span class="block font-mono text-xs text-amber mb-2 tracking-wider">2024 – 2025</span>
+                Directed internal and external communications, translating physics concepts and faculty events into accessible visual content for cross-functional stakeholder engagement. Planned and coordinated academic seminars and workshops with the student council and faculty.
             </div>
         </div>
 
@@ -925,8 +1220,8 @@
     <div class="max-w-4xl mx-auto text-center reveal">
         <div class="hero-label font-mono text-cyan text-xs tracking-widest uppercase mb-3">Sheet 07 // Contact<span class="radar-ping" aria-hidden="true"></span></div>
         <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight mb-6 text-ink">Let's talk shop.</h2>
-        <p class="text-ink-dim text-base md:text-lg font-light max-w-xl mx-auto mb-10">
-            Open to roles across materials analysis, embedded systems, data &amp; geospatial work, and technical communication.
+        <p class="text-ink-dim text-base md:text-lg font-light max-w-2xl mx-auto mb-10">
+            Open to roles across materials analysis, instrumentation &amp; microscopy, embedded systems, data &amp; geospatial work, meteorology &amp; environmental engineering, technical communication, and science journalism.
         </p>
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
             <a href="mailto:jobeth.dela.merced03@gmail.com" class="btn-schematic primary interactive-target">
@@ -934,6 +1229,10 @@
             </a>
             <a href="https://linkedin.com/in/jobeth-dela-merced" target="_blank" rel="noopener" class="btn-schematic ghost interactive-target">
                 <i class="ph ph-linkedin-logo"></i> LinkedIn
+            </a>
+            <!-- TODO: swap in your real GitHub URL -->
+            <a href="https://github.com/your-username" target="_blank" rel="noopener" class="btn-schematic ghost interactive-target">
+                <i class="ph ph-github-logo"></i> GitHub
             </a>
         </div>
         <a href="https://drive.google.com/drive/folders/1SMEbgQEjfx9x4byVc8Kd_sWVeIzg5Ih3?usp=sharing" target="_blank" rel="noopener" class="interactive-target inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-ink-dim hover:text-cyan transition-colors mb-16">
@@ -955,6 +1254,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const root = document.documentElement;
+
+    // --- Visual-slot image failsafe ---
+    // Old approach relied on a single inline onerror="" attribute, which only ever
+    // fires once per element and misses images that are already cached/complete
+    // (success OR failure) by the time the browser parses the attribute. That's why
+    // the fallback icon+label could get stuck showing even after a real image/gif
+    // was sourced. This re-checks actual decoded state (naturalWidth) on load, on
+    // error, AND immediately on page load, so the fallback only ever shows when the
+    // image has truly failed, and steps aside the instant a real image is available.
+    document.querySelectorAll('.visual-slot img').forEach(img => {
+        function syncImageState() {
+            if (!img.complete) return; // still fetching — leave fallback hidden, no flash
+            const loadedOk = img.naturalWidth > 0;
+            img.classList.toggle('loaded', loadedOk);
+            img.classList.toggle('broken', !loadedOk);
+        }
+        img.addEventListener('load', syncImageState);
+        img.addEventListener('error', syncImageState);
+        syncImageState(); // covers images that were already cached/complete pre-attach
+    });
 
     // --- Theme toggle ---
     const themeToggle = document.getElementById('theme-toggle');
@@ -1044,6 +1363,130 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
+
+    // --- Key Projects: track filters + pagination (Sheet 04 only) ---
+    (function () {
+        const list = document.getElementById('project-list');
+        const filterBar = document.getElementById('project-filters');
+        const paginationWrap = document.getElementById('projects-pagination');
+        if (!list || !filterBar || !paginationWrap) return;
+
+        const cards = Array.from(list.querySelectorAll('.project-card'));
+        const prevBtn = document.getElementById('projects-prev');
+        const nextBtn = document.getElementById('projects-next');
+        const pageIndicator = document.getElementById('projects-page-indicator');
+        const PAGE_SIZE = 3;
+        const LABELS = {
+            hardware: 'Hardware & Lab',
+            data: 'Data & Computation',
+            coding: 'Coding & Development',
+            gis: 'GIS & Geospatial',
+            social: 'Social & Media'
+        };
+
+        let activeFilter = 'all';
+        let currentPage = 0;
+
+        // Build the filter chips from whatever tags actually exist on the cards, so the bar
+        // (and its counts) stay accurate on their own as projects are added, retagged, or removed —
+        // no manual bookkeeping needed here or in the HTML above.
+        function buildFilters() {
+            const counts = new Map();
+            cards.forEach(card => {
+                (card.dataset.tags || '').split(/\s+/).filter(Boolean).forEach(tag => {
+                    counts.set(tag, (counts.get(tag) || 0) + 1);
+                });
+            });
+
+            const frag = document.createDocumentFragment();
+            const allBtn = document.createElement('button');
+            allBtn.type = 'button';
+            allBtn.className = 'filter-btn interactive-target';
+            allBtn.dataset.filter = 'all';
+            allBtn.innerHTML = `All Systems <span class="filter-count">[${cards.length}]</span>`;
+            frag.appendChild(allBtn);
+
+            // Stable order for known categories; any new tag introduced later just falls in after.
+            const order = ['hardware', 'data', 'coding', 'gis', 'social'];
+            const tags = Array.from(counts.keys()).sort((a, b) => {
+                const ia = order.indexOf(a), ib = order.indexOf(b);
+                if (ia === -1 && ib === -1) return a.localeCompare(b);
+                if (ia === -1) return 1;
+                if (ib === -1) return -1;
+                return ia - ib;
+            });
+
+            tags.forEach(tag => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'filter-btn interactive-target';
+                btn.dataset.filter = tag;
+                const label = LABELS[tag] || (tag.charAt(0).toUpperCase() + tag.slice(1));
+                btn.innerHTML = `${label} <span class="filter-count">[${counts.get(tag)}]</span>`;
+                frag.appendChild(btn);
+            });
+
+            filterBar.innerHTML = '';
+            filterBar.appendChild(frag);
+            syncActiveButton();
+
+            filterBar.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeFilter = btn.dataset.filter;
+                    currentPage = 0;
+                    syncActiveButton();
+                    render();
+                });
+            });
+        }
+
+        function syncActiveButton() {
+            filterBar.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === activeFilter);
+            });
+        }
+
+        function getFiltered() {
+            if (activeFilter === 'all') return cards;
+            return cards.filter(card => (card.dataset.tags || '').split(/\s+/).includes(activeFilter));
+        }
+
+        function render() {
+            const filtered = getFiltered();
+            const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+            currentPage = Math.min(currentPage, totalPages - 1);
+            const start = currentPage * PAGE_SIZE;
+            const visible = new Set(filtered.slice(start, start + PAGE_SIZE));
+
+            cards.forEach(card => {
+                const show = visible.has(card);
+                card.hidden = !show;
+                if (show) card.classList.add('active');
+                card.querySelectorAll('.tag-pill').forEach(pill => {
+                    pill.classList.toggle('tag-pill--match', activeFilter !== 'all' && pill.dataset.tag === activeFilter);
+                });
+            });
+
+            paginationWrap.hidden = totalPages <= 1;
+            pageIndicator.textContent = `Page ${String(currentPage + 1).padStart(2, '0')} / ${String(totalPages).padStart(2, '0')}`;
+            if (prevBtn) prevBtn.disabled = currentPage === 0;
+            if (nextBtn) nextBtn.disabled = currentPage >= totalPages - 1;
+        }
+
+        prevBtn?.addEventListener('click', () => {
+            currentPage = Math.max(0, currentPage - 1);
+            render();
+            document.getElementById('projects')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        });
+        nextBtn?.addEventListener('click', () => {
+            currentPage += 1;
+            render();
+            document.getElementById('projects')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        });
+
+        buildFilters();
+        render();
+    })();
 
     // --- Scroll reveal ---
     const revealElements = document.querySelectorAll('.reveal');
@@ -1156,7 +1599,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- Teleprinter typing effect ---
-    const phrases = ["MATERIALS ANALYSIS", "GEOSPATIAL & DATA VIZ", "TECHNICAL COMMUNICATION", "CROSS-FUNCTIONAL R&D"];
+    const phrases = ["MATERIALS ANALYSIS", "GEOSPATIAL & DATA VIZ", "TECHNICAL COMMUNICATION", "CROSS-FUNCTIONAL R&D", "DATA ANALYSIS", "INSTRUMENTATION & MICROSCOPY", "METEOROLOGY & ENVIRONMENTAL SCI", "SCIENCE JOURNALISM"];
     const teleEl = document.getElementById('tele-text');
     if (reduceMotion) {
         teleEl.textContent = phrases[0];
