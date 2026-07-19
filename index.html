@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jobeth Dela Merced — Multidisciplinary Physicist</title>
+<meta name="description" content="Portfolio of Jobeth Dela Merced — Applied Physics graduate working across materials analysis, embedded systems, and data visualization.">
+
+<!-- Set theme before first paint, so there's no flash of the wrong mode -->
+<script>
+(function () {
+    try {
+        var stored = localStorage.getItem('jdm-theme');
+        var mode = stored || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', mode);
+    } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+    }
+})();
+</script>
+
+<!-- Fonts: Space Grotesk for display, Inter for body, JetBrains Mono for teleprinter/data -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<!-- Icons -->
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        darkMode: ['selector', '[data-theme="dark"]'],
+        theme: {
+            extend: {
+                colors: {
+                    bg: 'var(--bg)',
+                    surface: 'var(--surface)',
+                    surface2: 'var(--surface2)',
+                    line: 'var(--line)',
+                    cyan: 'var(--cyan)',
+                    amber: 'var(--amber)',
+                    ink: { DEFAULT: 'var(--ink)', dim: 'var(--ink-dim)' },
+                },
+                fontFamily: {
+                    display: ['"Space Grotesk"', 'sans-serif'],
+                    sans: ['Inter', 'sans-serif'],
+                    mono: ['"JetBrains Mono"', 'monospace'],
+                }
+            }
+        }
+    }
+</script>
+
+<style>
+    /* ============ THEME TOKENS ============
+       Dark = "Laser" mode (default). Light = "Chrome" mode.
+       Everything downstream references these variables, so the whole
+       site repaints when data-theme flips — no per-element JS needed. */
+    /* DARK = "Blueprint": true cyanotype-blue paper, white linework, red-pencil corrections */
+    :root, [data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0A2647;
+        --bg-2: #0E3159;
+        --surface: #0D2C52;
+        --surface2: #123761;
+        --line: rgba(255,255,255,0.20);
+        --line-soft: rgba(255,255,255,0.10);
+        --ink: #F4F9FD;
+        --ink-dim: #A9C4DC;
+        --cyan: #8FE3FF;
+        --amber: #FF7A52;
+        --cyan-rgb: 143,227,255;
+        --amber-rgb: 255,122,82;
+        --shadow: rgba(3,10,22,0.6);
+        --blob1: rgba(143,227,255,0.22);
+        --blob2: rgba(255,122,82,0.16);
+        --blob3: rgba(143,227,255,0.12);
+        --grid-opacity: 0.4;
+        --grid-fine-opacity: 0.16;
+        --gloss: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0) 60%);
+    }
+    /* LIGHT = "Chrome Draft": brushed Frutiger-Aero chrome + architectural schematic linework */
+    [data-theme="light"] {
+        color-scheme: light;
+        --bg: #EEF3F7;
+        --bg-2: #E2EAF1;
+        --surface: #FFFFFF;
+        --surface2: #E8EFF4;
+        --line: #A9BBC8;
+        --line-soft: rgba(20,40,60,0.10);
+        --ink: #101823;
+        --ink-dim: #4D5D6B;
+        --cyan: #0782AD;
+        --amber: #C1650C;
+        --cyan-rgb: 7,130,173;
+        --amber-rgb: 193,101,12;
+        --shadow: rgba(16,24,35,0.16);
+        --blob1: rgba(7,130,173,0.16);
+        --blob2: rgba(193,101,12,0.12);
+        --blob3: rgba(7,130,173,0.10);
+        --grid-opacity: 0.5;
+        --grid-fine-opacity: 0.22;
+        --gloss: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0) 55%);
+    }
+
+    html, body { background-color: var(--bg); }
+    body {
+        color: var(--ink);
+        background-color: var(--bg);
+        overflow-x: hidden;
+        transition: background-color 0.4s ease, color 0.4s ease;
+    }
+    body.has-fine-pointer { cursor: none; }
+    body.has-fine-pointer a, body.has-fine-pointer button { cursor: none; }
+
+    ::selection { background: var(--cyan); color: var(--bg); }
+
+    /* Blueprint grid — sitewide, subtle, never fights with text */
+    .blueprint-grid {
+        position: fixed; inset: 0;
+        background-image:
+            linear-gradient(var(--line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 44px 44px;
+        opacity: var(--grid-opacity);
+        pointer-events: none;
+        z-index: -2;
+        transition: opacity 0.4s ease;
+    }
+    .blueprint-vignette {
+        position: fixed; inset: 0;
+        background: radial-gradient(ellipse at 50% 0%, transparent 0%, var(--bg) 78%);
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    /* Scanlines — confined to the hero, not the whole document */
+    .scanlines-local {
+        position: absolute; inset: 0;
+        background: repeating-linear-gradient(
+            to bottom,
+            rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px,
+            rgba(0,0,0,0.28) 3px, rgba(0,0,0,0) 4px
+        );
+        pointer-events: none; z-index: 5; opacity: 0.4; mix-blend-mode: multiply;
+    }
+    [data-theme="light"] .scanlines-local { opacity: 0.12; mix-blend-mode: multiply; }
+
+    /* Custom cursor */
+    #cursor-dot {
+        width: 7px; height: 7px; background-color: var(--cyan);
+        border-radius: 50%; position: fixed; top: 0; left: 0;
+        transform: translate(-50%, -50%); pointer-events: none; z-index: 9999;
+        transition: width 0.2s, height 0.2s, background-color 0.2s;
+    }
+    #cursor-ring {
+        width: 30px; height: 30px; border: 1px solid rgba(var(--cyan-rgb), 0.45);
+        border-radius: 50%; position: fixed; top: 0; left: 0;
+        transform: translate(-50%, -50%); pointer-events: none; z-index: 9998;
+        transition: transform 0.1s ease-out, width 0.2s, height 0.2s, border-color 0.2s, background 0.2s;
+    }
+    body.hovering #cursor-dot { width: 6px; height: 6px; }
+    body.hovering #cursor-ring { width: 52px; height: 52px; border-color: var(--cyan); background: rgba(var(--cyan-rgb),0.08); }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(48px); transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1); }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* Schematic corner-bracket frame, reused for visual slots and cards */
+    .bracket-frame { position: relative; }
+    .bracket-frame::before, .bracket-frame::after {
+        content: ''; position: absolute; width: 16px; height: 16px;
+        border-color: var(--cyan); border-style: solid; pointer-events: none;
+        transition: all 0.3s ease; opacity: 0.85;
+    }
+    .bracket-frame::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+    .bracket-frame::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+    .bracket-frame:hover::before { top: -6px; left: -6px; }
+    .bracket-frame:hover::after { bottom: -6px; right: -6px; }
+
+    /* Visual slots — frosted, blurred, blend-y placeholder standing in for real photography */
+    .visual-slot {
+        position: relative;
+        display: block;
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background: var(--surface);
+    }
+    .visual-slot img {
+        width: 100%; height: 100%; object-fit: cover; display: block;
+        filter: grayscale(35%) saturate(0.85) contrast(1.05);
+        transition: filter 0.5s ease, transform 0.6s cubic-bezier(0.2,1,0.3,1);
+    }
+    .visual-slot:hover img { filter: grayscale(0%) saturate(1) contrast(1); transform: scale(1.045); }
+    .visual-slot img.broken { display: none; }
+    .visual-slot__fallback {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;
+        text-align: center; padding: 1.5rem;
+    }
+    .visual-slot__fallback::before {
+        content: ''; position: absolute; inset: -20%;
+        background:
+            radial-gradient(circle at 25% 30%, var(--blob1), transparent 55%),
+            radial-gradient(circle at 75% 70%, var(--blob2), transparent 55%),
+            radial-gradient(circle at 50% 95%, var(--blob3), transparent 50%);
+        filter: blur(38px);
+        animation: driftBlob 14s ease-in-out infinite alternate;
+    }
+    .visual-slot__fallback i {
+        position: relative; font-size: 2.25rem; color: var(--ink); opacity: 0.9;
+    }
+    .visual-slot__fallback span {
+        position: relative; font-family: theme('fontFamily.mono'); font-size: 10px; letter-spacing: 0.12em;
+        text-transform: uppercase; color: var(--ink-dim);
+    }
+    @keyframes driftBlob {
+        0% { transform: translate(0,0) scale(1); }
+        100% { transform: translate(3%, -4%) scale(1.08); }
+    }
+
+    /* Cursor-follow "click me" tooltip for project visuals */
+    .hover-tag {
+        position: absolute; top: 0; left: 0; z-index: 20;
+        font-family: theme('fontFamily.mono'); font-size: 11px; letter-spacing: 0.04em;
+        white-space: nowrap; background: var(--ink); color: var(--bg);
+        padding: 0.4rem 0.8rem; border-radius: 999px;
+        opacity: 0; transform: translate(-9999px, -9999px) scale(0.92);
+        transition: opacity 0.2s ease, transform 0.15s ease-out;
+        pointer-events: none;
+        box-shadow: 0 8px 24px var(--shadow);
+    }
+    .visual-slot:hover .hover-tag { opacity: 1; }
+
+    /* Chips */
+    .chip {
+        display: inline-flex; align-items: center; font-family: theme('fontFamily.mono');
+        font-size: 11px; letter-spacing: 0.03em; color: var(--ink-dim);
+        border: 1px solid var(--line); background: var(--surface);
+        padding: 0.3rem 0.65rem; transition: border-color 0.25s, color 0.25s;
+    }
+    .chip:hover { border-color: var(--cyan); color: var(--ink); }
+
+    /* Teleprinter cursor */
+    .tele-cursor, .tele-cursor-inline { display: inline-block; width: 0.55em; height: 1em; background: var(--amber); margin-left: 2px; vertical-align: -0.15em; animation: blink 1s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* Nav */
+    #site-nav { backdrop-filter: blur(10px); background: color-mix(in srgb, var(--bg) 72%, transparent); border-bottom: 1px solid var(--line); }
+    .nav-link { position: relative; padding-bottom: 4px; }
+    .nav-link::after { content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background: var(--cyan); transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease; }
+    .nav-link.active::after, .nav-link:hover::after { transform: scaleX(1); }
+    .nav-link.active { color: var(--ink); }
+
+    /* Buttons */
+    .btn-schematic {
+        font-family: theme('fontFamily.mono'); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+        border: 1px solid var(--line); padding: 0.85rem 1.4rem; transition: border-color 0.25s, background 0.25s, color 0.25s;
+        display: inline-flex; align-items: center; gap: 0.6rem;
+    }
+    .btn-schematic.primary { border-color: var(--cyan); color: var(--bg); background: var(--cyan); }
+    .btn-schematic.primary:hover { background: transparent; color: var(--cyan); }
+    .btn-schematic.ghost { color: var(--ink-dim); }
+    .btn-schematic.ghost:hover { border-color: var(--ink-dim); color: var(--ink); }
+
+    /* Theme toggle */
+    .theme-toggle {
+        display: inline-flex; align-items: center; gap: 0.5rem;
+        font-family: theme('fontFamily.mono'); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+        border: 1px solid var(--line); padding: 0.5rem 0.7rem; color: var(--ink-dim);
+        transition: border-color 0.25s, color 0.25s;
+    }
+    .theme-toggle:hover { border-color: var(--cyan); color: var(--ink); }
+    .theme-toggle i { font-size: 14px; color: var(--amber); }
+
+    /* Data ticker */
+    .ticker-strip { border-bottom: 1px solid var(--line); background: var(--surface); overflow: hidden; position: relative; z-index: 20; }
+    .ticker-track { display: flex; width: max-content; animation: tickerScroll 32s linear infinite; }
+    .ticker-track span {
+        font-family: theme('fontFamily.mono'); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+        color: var(--ink-dim); padding: 0.55rem 1.75rem; white-space: nowrap;
+        border-right: 1px solid var(--line);
+    }
+    .ticker-track span i { color: var(--cyan); margin-right: 0.5rem; }
+    @keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* Signal dividers — the running "gathering data" motif between sheets */
+    .signal-divider { max-width: 88rem; margin: 0 auto; padding: 0 1.25rem; }
+    .signal-divider__inner { display: flex; align-items: center; gap: 1rem; opacity: 0.5; }
+    .signal-divider__label {
+        font-family: theme('fontFamily.mono'); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+        color: var(--ink-dim); white-space: nowrap;
+    }
+    .signal-divider__wave { flex: 1 1 auto; height: 14px; min-width: 40px; }
+    .signal-divider__wave path { fill: none; stroke: var(--cyan); stroke-width: 1.25; stroke-dasharray: 5 5; animation: dividerFlow 4s linear infinite; }
+    @keyframes dividerFlow { to { stroke-dashoffset: -80; } }
+
+    /* Personality / diagnostics cards */
+    .diagnostic-card { background: var(--surface2); border: 1px solid var(--line); border-left: 3px solid var(--cyan); padding: 2rem; }
+    .diagnostic-card--warn { border-left-color: var(--amber); }
+    .diagnostic-card__head { display: flex; align-items: center; gap: 0.6rem; font-family: theme('fontFamily.mono'); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); margin-bottom: 1.5rem; }
+    .diagnostic-card__head i { font-size: 18px; color: var(--cyan); }
+    .diagnostic-card--warn .diagnostic-card__head i { color: var(--amber); }
+    .diagnostic-list { display: flex; flex-direction: column; gap: 1rem; }
+    .diagnostic-list li { display: flex; gap: 0.9rem; font-size: 0.95rem; color: var(--ink-dim); font-weight: 300; line-height: 1.5; }
+    .diagnostic-index { font-family: theme('fontFamily.mono'); font-size: 11px; color: var(--cyan); opacity: 0.7; flex-shrink: 0; padding-top: 0.15rem; }
+    .diagnostic-card--warn .diagnostic-index { color: var(--amber); }
+    .diagnostic-footer { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px dashed var(--line); font-family: theme('fontFamily.mono'); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim); }
+
+    /* Hero name — letters get their own hover life */
+    .hero-name { display: block; }
+    .name-word { display: inline-block; white-space: pre; }
+    .letter {
+        display: inline-block;
+        transition: transform 0.25s cubic-bezier(0.2,1,0.3,1), color 0.25s ease, text-shadow 0.25s ease;
+    }
+    .letter:hover {
+        color: var(--cyan);
+        transform: translateY(-0.14em);
+        text-shadow: 0 0 22px rgba(var(--cyan-rgb), 0.55);
+    }
+
+    /* Project title link affordance */
+    .project-title-link { text-decoration: none; }
+    .project-title-link h3 { transition: color 0.25s ease; }
+    .project-title-link:hover h3 { color: var(--cyan); }
+    .project-title-link .arrow-hint { transition: opacity 0.25s ease, transform 0.25s ease; }
+    .project-title-link:hover .arrow-hint { opacity: 1; transform: translate(2px,-2px); }
+
+    /* Back to top */
+    #back-to-top {
+        position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 40;
+        width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+        border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 82%, transparent);
+        backdrop-filter: blur(6px); color: var(--ink-dim);
+        opacity: 0; pointer-events: none; transform: translateY(8px);
+        transition: opacity 0.3s ease, transform 0.3s ease, border-color 0.25s, color 0.25s;
+    }
+    #back-to-top.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    #back-to-top:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* Focus visibility */
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 9px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--line); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+
+    @media (prefers-reduced-motion: reduce) {
+        .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+        .visual-slot__fallback::before { animation: none !important; }
+        .tele-cursor, .tele-cursor-inline { animation: none !important; opacity: 1; }
+        .ticker-track { animation: none !important; }
+        .signal-divider__wave path { animation: none !important; }
+    }
+</style>
+</head>
+<body class="antialiased font-sans">
+
+<div id="cursor-dot" class="hidden md:block"></div>
+<div id="cursor-ring" class="hidden md:block"></div>
+<div class="blueprint-grid"></div>
+<div class="blueprint-vignette"></div>
+
+<!-- NAV -->
+<nav id="site-nav" class="fixed top-0 inset-x-0 z-40">
+    <div class="max-w-7xl mx-auto px-5 md:px-6 h-14 flex items-center justify-between gap-4">
+        <a href="#top" class="interactive-target font-mono text-xs tracking-widest text-ink shrink-0">JDM <span class="text-cyan">/</span> 01</a>
+
+        <div class="flex items-center gap-5 md:gap-7 overflow-x-auto whitespace-nowrap font-mono text-[11px] tracking-widest uppercase text-ink-dim scrollbar-none">
+            <a href="#profile" class="nav-link interactive-target hover:text-ink transition-colors">Profile</a>
+            <a href="#personality" class="nav-link interactive-target hover:text-ink transition-colors">Personality</a>
+            <a href="#capabilities" class="nav-link interactive-target hover:text-ink transition-colors">Toolkit</a>
+            <a href="#projects" class="nav-link interactive-target hover:text-ink transition-colors">Projects</a>
+            <a href="#timeline" class="nav-link interactive-target hover:text-ink transition-colors">Timeline</a>
+            <a href="#education" class="nav-link interactive-target hover:text-ink transition-colors">Education</a>
+            <a href="#contact" class="nav-link interactive-target hover:text-ink transition-colors">Contact</a>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+            <svg class="hidden sm:block" width="46" height="16" viewBox="0 0 46 16" aria-hidden="true">
+                <path d="M0,8 Q3,2 6,8 T12,8 T18,8 T24,8 T30,8 T36,8 T42,8 T48,8" fill="none" stroke="var(--cyan)" stroke-width="1.25" opacity="0.6">
+                    <animate attributeName="d" dur="2.4s" repeatCount="indefinite"
+                        values="M0,8 Q3,2 6,8 T12,8 T18,8 T24,8 T30,8 T36,8 T42,8 T48,8;
+                                M0,8 Q3,14 6,8 T12,8 T18,8 T24,8 T30,8 T36,8 T42,8 T48,8;
+                                M0,8 Q3,2 6,8 T12,8 T18,8 T24,8 T30,8 T36,8 T42,8 T48,8" />
+                </path>
+            </svg>
+            <button id="theme-toggle" class="theme-toggle interactive-target" aria-pressed="false" aria-label="Toggle color theme">
+                <i id="theme-toggle-icon" class="ph ph-sun"></i>
+                <span id="theme-toggle-label">LIGHT</span>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- DATA TICKER -->
+<div class="ticker-strip pt-14">
+    <div class="ticker-track">
+        <span><i class="ph ph-radio"></i>Signal log // Manila, PH</span>
+        <span><i class="ph ph-graduation-cap"></i>Graduating August 2026</span>
+        <span><i class="ph ph-keyboard"></i>Typing speed 77 WPM</span>
+        <span><i class="ph ph-target"></i>Open to materials · embedded · data roles</span>
+        <span><i class="ph ph-radio"></i>Signal log // Manila, PH</span>
+        <span><i class="ph ph-graduation-cap"></i>Graduating August 2026</span>
+        <span><i class="ph ph-keyboard"></i>Typing speed 77 WPM</span>
+        <span><i class="ph ph-target"></i>Open to materials · embedded · data roles</span>
+    </div>
+</div>
+
+<!-- HERO -->
+<header id="top" class="relative w-full min-h-screen flex flex-col justify-center items-center overflow-hidden">
+    <canvas id="hero-canvas" class="absolute inset-0 z-0" data-speed="0.35"></canvas>
+    <div class="scanlines-local"></div>
+
+    <div class="relative z-10 text-center px-5 w-full max-w-5xl mx-auto">
+        <div class="reveal">
+            <span class="font-mono text-amber text-[11px] md:text-xs tracking-[0.3em] uppercase mb-5 block">
+                Signal Log // Manila, PH // 2026
+            </span>
+        </div>
+        <h1 class="hero-name reveal reveal-delay-1 font-display text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[0.95] mb-5 text-ink">
+            <span class="name-word">JOBETH</span><br class="md:hidden"> <span class="name-word">DELA MERCED</span>
+        </h1>
+        <div class="reveal reveal-delay-2 font-display text-xl md:text-3xl text-cyan tracking-wide mb-8">
+            Multidisciplinary Physicist
+        </div>
+        <div class="reveal reveal-delay-2 font-mono text-xs md:text-sm text-ink-dim uppercase tracking-widest mb-10 h-6 flex items-center justify-center">
+            <span>&gt;&nbsp;</span><span id="tele-text"></span><span class="tele-cursor"></span>
+        </div>
+        <div class="reveal reveal-delay-3 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a href="#projects" class="btn-schematic primary interactive-target">View Projects <i class="ph ph-arrow-down-right"></i></a>
+            <a href="#contact" class="btn-schematic ghost interactive-target">Contact <i class="ph ph-arrow-up-right"></i></a>
+        </div>
+    </div>
+
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 reveal reveal-delay-3 opacity-70">
+        <span class="font-mono text-[10px] uppercase tracking-widest text-ink-dim">Scroll to decode</span>
+        <div class="w-[1px] h-10 bg-gradient-to-b from-cyan to-transparent"></div>
+    </div>
+</header>
+
+<!-- DIVIDER CH.01 -->
+<div class="signal-divider py-10">
+    <div class="signal-divider__inner">
+        <span class="signal-divider__label">CH.01 // Profile locked</span>
+        <svg class="signal-divider__wave" viewBox="0 0 600 14" preserveAspectRatio="none"><path d="M0,7 Q15,1 30,7 T60,7 T90,7 T120,7 T150,7 T180,7 T210,7 T240,7 T270,7 T300,7 T330,7 T360,7 T390,7 T420,7 T450,7 T480,7 T510,7 T540,7 T570,7 T600,7" /></svg>
+    </div>
+</div>
+
+<!-- PROFILE -->
+<section class="pb-24 md:pb-36 px-5 md:px-6 max-w-7xl mx-auto relative z-10" id="profile">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-20">
+        <div class="lg:col-span-4 reveal">
+            <div class="font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 01 // Profile</div>
+            <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight text-ink">Bridging theory<br>and application.</h2>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col justify-center reveal reveal-delay-1">
+            <p class="text-lg md:text-xl text-ink font-light leading-relaxed mb-12">
+                Applied Physics graduate with hands-on laboratory and hardware experience spanning materials characterization, embedded systems, and data visualization. Academic grounding in electronics, electromagnetic theory, and solid-state physics — carried into cross-functional project leadership, technical communication, and fast-turnaround production work.
+            </p>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 border-t border-line pt-8">
+                <div>
+                    <span class="block font-mono text-ink-dim text-[10px] uppercase mb-1.5 tracking-wider">Location</span>
+                    <span class="font-mono text-sm text-ink">Metro Manila, PH</span>
+                </div>
+                <div>
+                    <span class="block font-mono text-ink-dim text-[10px] uppercase mb-1.5 tracking-wider">Languages</span>
+                    <span class="font-mono text-sm text-ink">English · Tagalog</span>
+                </div>
+                <div>
+                    <span class="block font-mono text-ink-dim text-[10px] uppercase mb-1.5 tracking-wider">Graduating</span>
+                    <span class="font-mono text-sm text-ink">August 2026</span>
+                </div>
+                <div>
+                    <span class="block font-mono text-ink-dim text-[10px] uppercase mb-1.5 tracking-wider">Focus</span>
+                    <span class="font-mono text-sm text-ink">Materials · Systems · Data</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- DIVIDER CH.02 -->
+<div class="signal-divider pb-10">
+    <div class="signal-divider__inner">
+        <span class="signal-divider__label">CH.02 // Personality read-out</span>
+        <svg class="signal-divider__wave" viewBox="0 0 600 14" preserveAspectRatio="none"><path d="M0,7 Q15,13 30,7 T60,7 T90,7 T120,7 T150,7 T180,7 T210,7 T240,7 T270,7 T300,7 T330,7 T360,7 T390,7 T420,7 T450,7 T480,7 T510,7 T540,7 T570,7 T600,7" /></svg>
+    </div>
+</div>
+
+<!-- PERSONALITY -->
+<section class="pb-24 md:pb-32 px-5 md:px-6 max-w-7xl mx-auto relative z-10" id="personality">
+    <div class="mb-14 reveal">
+        <div class="font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 02 // Operator Diagnostics</div>
+        <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight text-ink mb-4">Running self-report<span class="tele-cursor-inline"></span></h2>
+        <p class="text-ink-dim font-light max-w-xl text-base md:text-lg">The parts of the spec sheet that don't fit neatly under "skills."</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="diagnostic-card reveal">
+            <div class="diagnostic-card__head"><i class="ph ph-check-circle"></i><span>Pros</span></div>
+            <ul class="diagnostic-list">
+                <li><span class="diagnostic-index">01</span>Can type 77 WPM.</li>
+                <li><span class="diagnostic-index">02</span>40% polymath, 60% water.</li>
+                <li><span class="diagnostic-index">03</span>Likes people.</li>
+            </ul>
+        </div>
+        <div class="diagnostic-card diagnostic-card--warn reveal reveal-delay-1">
+            <div class="diagnostic-card__head"><i class="ph ph-warning"></i><span>Cons</span></div>
+            <ul class="diagnostic-list">
+                <li><span class="diagnostic-index">01</span>Locks in hard enough to score below 0% accuracy on typing exams.</li>
+                <li><span class="diagnostic-index">02</span>Wants to know everything.</li>
+                <li><span class="diagnostic-index">03</span>Likes people.</li>
+            </ul>
+            <div class="diagnostic-footer">Analysis ongoing<span class="tele-cursor-inline"></span></div>
+        </div>
+    </div>
+</section>
+
+<!-- DIVIDER CH.03 -->
+<div class="signal-divider pb-10">
+    <div class="signal-divider__inner">
+        <span class="signal-divider__label">CH.03 // Toolkit indexed</span>
+        <svg class="signal-divider__wave" viewBox="0 0 600 14" preserveAspectRatio="none"><path d="M0,7 Q15,1 30,7 T60,7 T90,7 T120,7 T150,7 T180,7 T210,7 T240,7 T270,7 T300,7 T330,7 T360,7 T390,7 T420,7 T450,7 T480,7 T510,7 T540,7 T570,7 T600,7" /></svg>
+    </div>
+</div>
+
+<!-- CAPABILITIES -->
+<section class="py-24 md:py-32 px-5 md:px-6 relative z-10 bg-surface border-y border-line" id="capabilities">
+    <div class="max-w-7xl mx-auto">
+        <div class="mb-16 reveal">
+            <div class="font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 03 // Capabilities</div>
+            <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight text-ink">Toolkit</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="reveal bg-surface2 border border-line p-7">
+                <i class="ph ph-atom text-2xl text-cyan mb-4 block"></i>
+                <h3 class="font-display text-lg text-ink mb-4">Lab &amp; Materials Analysis</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="chip">SEM</span><span class="chip">EDX</span><span class="chip">Sample Prep</span>
+                    <span class="chip">Physical Analysis</span><span class="chip">Chemical Analysis</span><span class="chip">Gap Analysis</span>
+                </div>
+            </div>
+            <div class="reveal reveal-delay-1 bg-surface2 border border-line p-7">
+                <i class="ph ph-chart-line-up text-2xl text-cyan mb-4 block"></i>
+                <h3 class="font-display text-lg text-ink mb-4">Programming &amp; Data</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="chip">Python</span><span class="chip">Matplotlib</span><span class="chip">C++</span>
+                    <span class="chip">HTML / CSS</span><span class="chip">Computational Methods</span>
+                </div>
+            </div>
+            <div class="reveal reveal-delay-2 bg-surface2 border border-line p-7">
+                <i class="ph ph-cpu text-2xl text-cyan mb-4 block"></i>
+                <h3 class="font-display text-lg text-ink mb-4">Embedded Hardware</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="chip">Arduino</span><span class="chip">ESP8266</span><span class="chip">Microcontrollers</span>
+                    <span class="chip">Circuit Design</span><span class="chip">Sensor Integration</span>
+                </div>
+            </div>
+            <div class="reveal bg-surface2 border border-line p-7">
+                <i class="ph ph-stack text-2xl text-cyan mb-4 block"></i>
+                <h3 class="font-display text-lg text-ink mb-4">Production &amp; Design Tools</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="chip">Affinity Suite</span><span class="chip">Canva</span><span class="chip">LaTeX</span>
+                    <span class="chip">DaVinci Resolve</span><span class="chip">MS Office</span><span class="chip">VS Code</span>
+                </div>
+            </div>
+            <div class="reveal reveal-delay-1 bg-surface2 border border-line p-7">
+                <i class="ph ph-users-three text-2xl text-cyan mb-4 block"></i>
+                <h3 class="font-display text-lg text-ink mb-4">Process &amp; Collaboration</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="chip">Cross-Functional Teams</span><span class="chip">Project Coordination</span><span class="chip">Technical Writing</span>
+                </div>
+            </div>
+            <div class="reveal reveal-delay-2 bg-surface2 border border-line p-7">
+                <i class="ph ph-translate text-2xl text-cyan mb-4 block"></i>
+                <h3 class="font-display text-lg text-ink mb-4">Languages</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="chip">English — Fluent</span><span class="chip">Tagalog — Fluent</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- DIVIDER CH.04 -->
+<div class="signal-divider py-10">
+    <div class="signal-divider__inner">
+        <span class="signal-divider__label">CH.04 // Projects streaming</span>
+        <svg class="signal-divider__wave" viewBox="0 0 600 14" preserveAspectRatio="none"><path d="M0,7 Q15,13 30,7 T60,7 T90,7 T120,7 T150,7 T180,7 T210,7 T240,7 T270,7 T300,7 T330,7 T360,7 T390,7 T420,7 T450,7 T480,7 T510,7 T540,7 T570,7 T600,7" /></svg>
+    </div>
+</div>
+
+<!-- PROJECTS -->
+<section class="pb-24 md:pb-32 px-5 md:px-6 max-w-7xl mx-auto relative z-10" id="projects">
+    <div class="mb-20 reveal">
+        <div class="font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 04 // Research &amp; Development</div>
+        <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight text-ink">Key Projects</h2>
+        <p class="text-ink-dim font-light mt-4 max-w-xl text-sm md:text-base">Click through an image or title to open the write-up — swap the placeholder links for your own.</p>
+    </div>
+
+    <div class="space-y-28 md:space-y-32">
+
+        <!-- Project 1 -->
+        <div class="project-card group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center interactive-target">
+            <div class="lg:col-span-7 reveal order-2 lg:order-1">
+                <!-- REPLACE href="#add-your-link-sem-project" WITH YOUR PROJECT LINK, AND swap the img src below -->
+                <a href="#add-your-link-sem-project" target="_blank" rel="noopener" class="visual-slot bracket-frame interactive-target" aria-label="Open the SEM Analysis of Lip Products write-up">
+                    <img src="assets/project-sem-lip-products.jpg" alt="SEM elemental distribution map of a lip product sample" onerror="this.classList.add('broken')">
+                    <div class="visual-slot__fallback">
+                        <i class="ph ph-atom"></i>
+                        <span>Visual slot — 800×500 · swap the img src</span>
+                    </div>
+                    <span class="hover-tag" aria-hidden="true">peek inside →</span>
+                </a>
+            </div>
+            <div class="lg:col-span-5 reveal reveal-delay-1 order-1 lg:order-2">
+                <div class="font-mono text-cyan text-xs mb-4 tracking-wider uppercase">2024 // Materials Characterization</div>
+                <a href="#add-your-link-sem-project" target="_blank" rel="noopener" class="project-title-link interactive-target inline-block">
+                    <h3 class="font-display text-2xl md:text-3xl font-bold mb-4 text-ink inline-flex items-center gap-2">
+                        SEM Analysis of Lip Products
+                        <i class="ph ph-arrow-up-right arrow-hint text-xl opacity-0"></i>
+                    </h3>
+                </a>
+                <p class="text-ink-dim font-light mb-6 text-sm md:text-base leading-relaxed">
+                    Physical and chemical analysis of unregulated street-market cosmetic products from Bangketa markets, using Scanning Electron Microscopy and Energy-Dispersive X-ray Spectroscopy. Produced elemental distribution maps (carbon, oxygen, aluminum) and ran a gap analysis against public-health and consumer-safety standards to flag compositional anomalies.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="chip">SEM / EDX</span><span class="chip">Sample Prep</span><span class="chip">Gap Analysis</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div class="project-card group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center interactive-target">
+            <div class="lg:col-span-5 reveal order-1">
+                <div class="font-mono text-cyan text-xs mb-4 tracking-wider uppercase">2025–2026 // Materials Science</div>
+                <a href="#add-your-link-banana-fiber-project" target="_blank" rel="noopener" class="project-title-link interactive-target inline-block">
+                    <h3 class="font-display text-2xl md:text-3xl font-bold mb-4 text-ink inline-flex items-center gap-2">
+                        Biodegradable Cleaning Mats
+                        <i class="ph ph-arrow-up-right arrow-hint text-xl opacity-0"></i>
+                    </h3>
+                </a>
+                <p class="text-ink-dim font-light mb-6 text-sm md:text-base leading-relaxed">
+                    Led a 4-person research team evaluating banana fibers as a sustainable replacement for industrial cleaning mats. Pre- and post-use SEM imaging gave direct microscopic evidence of the fiber's cleaning mechanism — debris entrapment in fiber interstices — supporting a measured 234% water absorption capacity, 50–130% beyond standard polyester and cotton-blend rags.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="chip">Team Lead</span><span class="chip">SEM Imaging</span><span class="chip">Quantitative Research</span>
+                </div>
+            </div>
+            <div class="lg:col-span-7 reveal reveal-delay-1 order-2">
+                <!-- REPLACE href="#add-your-link-banana-fiber-project" WITH YOUR PROJECT LINK, AND swap the img src below -->
+                <a href="#add-your-link-banana-fiber-project" target="_blank" rel="noopener" class="visual-slot bracket-frame interactive-target" aria-label="Open the Biodegradable Cleaning Mats write-up">
+                    <img src="assets/project-banana-fiber-mats.jpg" alt="Microscopic imaging of banana fiber cleaning mat" onerror="this.classList.add('broken')">
+                    <div class="visual-slot__fallback">
+                        <i class="ph ph-plant"></i>
+                        <span>Visual slot — 800×500 · swap the img src</span>
+                    </div>
+                    <span class="hover-tag" aria-hidden="true">heyyy, click me →</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Project 3 -->
+        <div class="project-card group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center interactive-target">
+            <div class="lg:col-span-7 reveal order-2 lg:order-1">
+                <!-- REPLACE href="#add-your-link-wap-prototype" WITH YOUR PROJECT LINK, AND swap the img src below -->
+                <a href="#add-your-link-wap-prototype" target="_blank" rel="noopener" class="visual-slot bracket-frame interactive-target" aria-label="Open the W.A.P. Prototype write-up">
+                    <img src="assets/project-wap-prototype.jpg" alt="W.A.P. Arduino-based weather monitoring prototype" onerror="this.classList.add('broken')">
+                    <div class="visual-slot__fallback">
+                        <i class="ph ph-cloud-lightning"></i>
+                        <span>Visual slot — 800×500 · swap the img src</span>
+                    </div>
+                    <span class="hover-tag" aria-hidden="true">check the specs →</span>
+                </a>
+            </div>
+            <div class="lg:col-span-5 reveal reveal-delay-1 order-1 lg:order-2">
+                <div class="font-mono text-cyan text-xs mb-4 tracking-wider uppercase">2025 // Hardware &amp; IoT</div>
+                <a href="#add-your-link-wap-prototype" target="_blank" rel="noopener" class="project-title-link interactive-target inline-block">
+                    <h3 class="font-display text-2xl md:text-3xl font-bold mb-4 text-ink inline-flex items-center gap-2">
+                        W.A.P. Prototype
+                        <i class="ph ph-arrow-up-right arrow-hint text-xl opacity-0"></i>
+                    </h3>
+                </a>
+                <p class="text-ink-dim font-light mb-6 text-sm md:text-base leading-relaxed">
+                    Weather Analyzing Prototype — a low-cost, Arduino-based environmental monitoring system (ESP8266, OLED display) built with a 4-person team for short-term weather prediction in Metro Manila. Verified real-time sensor accuracy (DHT, BMP280) against official weather sources and contributed to circuit assembly.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="chip">Arduino / ESP8266</span><span class="chip">Sensor Verification</span><span class="chip">Circuit Assembly</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- DIVIDER CH.05 -->
+<div class="signal-divider py-10">
+    <div class="signal-divider__inner">
+        <span class="signal-divider__label">CH.05 // Trajectory logged</span>
+        <svg class="signal-divider__wave" viewBox="0 0 600 14" preserveAspectRatio="none"><path d="M0,7 Q15,1 30,7 T60,7 T90,7 T120,7 T150,7 T180,7 T210,7 T240,7 T270,7 T300,7 T330,7 T360,7 T390,7 T420,7 T450,7 T480,7 T510,7 T540,7 T570,7 T600,7" /></svg>
+    </div>
+</div>
+
+<!-- TIMELINE -->
+<section class="pb-24 md:pb-32 px-5 md:px-6 max-w-4xl mx-auto relative z-10" id="timeline">
+    <div class="mb-16 text-center reveal">
+        <div class="font-mono text-cyan text-xs tracking-widest uppercase mb-3">Sheet 05 // Career Trajectory</div>
+        <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight text-ink">Experience</h2>
+    </div>
+
+    <div class="relative border-l border-line ml-3 md:ml-0 md:border-none space-y-12">
+        <div class="hidden md:block absolute top-0 bottom-0 left-1/2 -translate-x-px w-[1px] bg-line z-0"></div>
+
+        <!-- Item 1 -->
+        <div class="relative md:grid md:grid-cols-2 gap-8 items-center interactive-target reveal">
+            <div class="absolute left-[-5px] top-1 md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 w-[10px] h-[10px] bg-bg border border-cyan rounded-full z-10"></div>
+            <div class="pl-8 md:pl-0 md:text-right md:pr-12">
+                <h4 class="text-xl font-display font-bold text-ink">Teaching Assistant II</h4>
+                <div class="font-mono text-cyan text-xs mt-1">Applied Physics Lab &amp; International Affairs Office, EARIST</div>
+            </div>
+            <div class="pl-8 md:pl-12 mt-2 md:mt-0 text-sm md:text-base text-ink-dim font-light leading-relaxed">
+                <span class="block font-mono text-xs text-amber mb-2 tracking-wider">2026</span>
+                Managed grade encoding and academic documentation across five course sections during a self-directed 450-hour placement spanning two offices. Routed institutional documents through the VPAA and CED Dean's Office to support faculty accreditation, and co-supervised hands-on physics lab activities.
+            </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="relative md:grid md:grid-cols-2 gap-8 items-center interactive-target reveal reveal-delay-1">
+            <div class="absolute left-[-5px] top-1 md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 w-[10px] h-[10px] bg-bg border border-line rounded-full z-10"></div>
+            <div class="pl-8 md:pl-0 md:text-right md:pr-12 md:order-1 order-2 mt-2 md:mt-0 text-sm md:text-base text-ink-dim font-light leading-relaxed">
+                <span class="block font-mono text-xs text-amber mb-2 tracking-wider">2024 – 2025</span>
+                Directed internal and external communications, translating physics concepts and faculty events into accessible visual content for cross-functional stakeholder engagement. Planned and coordinated academic seminars and workshops with the student council and faculty.
+            </div>
+            <div class="pl-8 md:pl-12 md:order-2 order-1">
+                <h4 class="text-xl font-display font-bold text-ink">Public Relations Officer</h4>
+                <div class="font-mono text-cyan text-xs mt-1">EARIST Applied Physics Society</div>
+            </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="relative md:grid md:grid-cols-2 gap-8 items-center interactive-target reveal reveal-delay-2">
+            <div class="absolute left-[-5px] top-1 md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 w-[10px] h-[10px] bg-bg border border-line rounded-full z-10"></div>
+            <div class="pl-8 md:pl-0 md:text-right md:pr-12">
+                <h4 class="text-xl font-display font-bold text-ink">Head of Multimedia Department</h4>
+                <div class="font-mono text-cyan text-xs mt-1">EARIST Theatre Arts Guild</div>
+            </div>
+            <div class="pl-8 md:pl-12 mt-2 md:mt-0 text-sm md:text-base text-ink-dim font-light leading-relaxed">
+                <span class="block font-mono text-xs text-amber mb-2 tracking-wider">2023 – 2025</span>
+                Drove a 1000% increase in average post engagement (~12 to ~130+ interactions/post) as Social Media Head by redesigning content strategy around data-backed scheduling, advancing to Multimedia Head on performance. Spearheaded digital visual identity for university-wide productions under strict 24-hour turnaround deadlines.
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- DIVIDER CH.06 -->
+<div class="signal-divider py-10">
+    <div class="signal-divider__inner">
+        <span class="signal-divider__label">CH.06 // Education verified</span>
+        <svg class="signal-divider__wave" viewBox="0 0 600 14" preserveAspectRatio="none"><path d="M0,7 Q15,13 30,7 T60,7 T90,7 T120,7 T150,7 T180,7 T210,7 T240,7 T270,7 T300,7 T330,7 T360,7 T390,7 T420,7 T450,7 T480,7 T510,7 T540,7 T570,7 T600,7" /></svg>
+    </div>
+</div>
+
+<!-- EDUCATION -->
+<section class="py-24 md:py-32 px-5 md:px-6 relative z-10 bg-surface border-y border-line" id="education">
+    <div class="max-w-5xl mx-auto">
+        <div class="mb-16 reveal">
+            <div class="font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 06 // Education</div>
+            <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight text-ink">Education</h2>
+        </div>
+
+        <div class="reveal bg-surface2 border border-line p-8 md:p-10 mb-10">
+            <div class="flex flex-col md:flex-row md:items-baseline md:justify-between gap-2 mb-6">
+                <h3 class="font-display text-xl md:text-2xl font-bold text-ink">B.S. Applied Physics, Emphasis on Computer Science</h3>
+                <span class="font-mono text-xs text-amber tracking-wider shrink-0">August 2026</span>
+            </div>
+            <p class="text-ink-dim text-sm md:text-base mb-6">Eulogio "Amang" Rodriguez Institute of Science &amp; Technology (EARIST), Sampaloc, Manila</p>
+            <span class="block font-mono text-ink-dim text-[10px] uppercase mb-3 tracking-wider">Relevant Coursework</span>
+            <div class="flex flex-wrap gap-2">
+                <span class="chip">Advanced Lab: SEM / EDX</span>
+                <span class="chip">Basic Electronics (Lec &amp; Lab)</span>
+                <span class="chip">Electromagnetic Theory 1 &amp; 2</span>
+                <span class="chip">Solid State Physics</span>
+                <span class="chip">Microcontroller Programming</span>
+                <span class="chip">Computational Methods in Physics</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="reveal reveal-delay-1 flex items-start gap-4 bg-surface2 border border-line p-7">
+                <i class="ph ph-medal text-2xl text-cyan mt-0.5"></i>
+                <div>
+                    <h4 class="font-display text-base font-bold text-ink mb-1">1st Place, Storytelling Contest</h4>
+                    <p class="text-ink-dim text-sm">National Book Week</p>
+                </div>
+            </div>
+            <div class="reveal reveal-delay-2 flex items-start gap-4 bg-surface2 border border-line p-7">
+                <i class="ph ph-sparkle text-2xl text-cyan mt-0.5"></i>
+                <div>
+                    <h4 class="font-display text-base font-bold text-ink mb-1">Spotlight Award</h4>
+                    <p class="text-ink-dim text-sm">ECYC — Parallel Dimension Stageshow</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- DIVIDER CH.07 -->
+<div class="signal-divider py-10">
+    <div class="signal-divider__inner">
+        <span class="signal-divider__label">CH.07 // Awaiting handshake</span>
+        <svg class="signal-divider__wave" viewBox="0 0 600 14" preserveAspectRatio="none"><path d="M0,7 Q15,1 30,7 T60,7 T90,7 T120,7 T150,7 T180,7 T210,7 T240,7 T270,7 T300,7 T330,7 T360,7 T390,7 T420,7 T450,7 T480,7 T510,7 T540,7 T570,7 T600,7" /></svg>
+    </div>
+</div>
+
+<!-- CONTACT / FOOTER -->
+<footer class="pb-24 md:pb-32 px-5 md:px-6 relative z-10" id="contact">
+    <div class="max-w-4xl mx-auto text-center reveal">
+        <div class="font-mono text-cyan text-xs tracking-widest uppercase mb-3">Sheet 07 // Contact</div>
+        <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight mb-6 text-ink">Let's talk shop.</h2>
+        <p class="text-ink-dim text-base md:text-lg font-light max-w-xl mx-auto mb-10">
+            Open to roles across materials analysis, embedded systems, data &amp; geospatial work, and technical communication.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+            <a href="mailto:jobeth.dela.merced03@gmail.com" class="btn-schematic primary interactive-target">
+                <i class="ph ph-envelope"></i> jobeth.dela.merced03@gmail.com
+            </a>
+            <a href="https://linkedin.com/in/jobeth-dela-merced" target="_blank" rel="noopener" class="btn-schematic ghost interactive-target">
+                <i class="ph ph-linkedin-logo"></i> LinkedIn
+            </a>
+        </div>
+        <!-- REPLACE href="#add-your-resume-link" WITH A LINK TO YOUR RESUME PDF, OR DELETE THIS LINE -->
+        <a href="#add-your-resume-link" target="_blank" rel="noopener" class="interactive-target inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-ink-dim hover:text-cyan transition-colors mb-16">
+            <i class="ph ph-file-pdf"></i> View Résumé <i class="ph ph-arrow-up-right"></i>
+        </a>
+        <div class="pt-10 border-t border-line flex flex-col md:flex-row justify-between items-center gap-3">
+            <div class="font-mono text-xs text-ink-dim">Jobeth Dela Merced — B.S. Applied Physics, Class of 2026</div>
+            <div class="font-mono text-[10px] text-ink-dim uppercase tracking-widest">Manila, PH // End of transmission</div>
+        </div>
+    </div>
+</footer>
+
+<button id="back-to-top" class="interactive-target" aria-label="Back to top">
+    <i class="ph ph-arrow-up"></i>
+</button>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const root = document.documentElement;
+
+    // --- Theme toggle ---
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-toggle-icon');
+    const themeLabel = document.getElementById('theme-toggle-label');
+    let waveColors = { cyan: '#5FE1E8', amber: '#FFB454', inkDim: '#93A9B7' };
+
+    function hexToRgb(hex) {
+        hex = hex.replace('#', '').trim();
+        if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+        const num = parseInt(hex, 16);
+        return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function refreshWaveColors() {
+        const cs = getComputedStyle(root);
+        waveColors = {
+            cyan: cs.getPropertyValue('--cyan').trim() || '#5FE1E8',
+            amber: cs.getPropertyValue('--amber').trim() || '#FFB454',
+            inkDim: cs.getPropertyValue('--ink-dim').trim() || '#93A9B7',
+        };
+    }
+
+    function applyTheme(mode) {
+        root.setAttribute('data-theme', mode);
+        if (themeIcon) themeIcon.className = mode === 'dark' ? 'ph ph-sun' : 'ph ph-moon';
+        if (themeLabel) themeLabel.textContent = mode === 'dark' ? 'LIGHT' : 'DARK';
+        if (themeToggle) themeToggle.setAttribute('aria-pressed', String(mode === 'light'));
+        refreshWaveColors();
+    }
+
+    applyTheme(root.getAttribute('data-theme') || 'dark');
+
+    themeToggle?.addEventListener('click', () => {
+        const current = root.getAttribute('data-theme') || 'dark';
+        const next = current === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem('jdm-theme', next); } catch (e) { /* preview sandboxes may block storage; theme still works for this session */ }
+    });
+
+    // --- Custom cursor (desktop with a real pointer only) ---
+    if (finePointer) {
+        document.body.classList.add('has-fine-pointer');
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorRing = document.getElementById('cursor-ring');
+        let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX; mouseY = e.clientY;
+            cursorDot.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
+        });
+
+        function animateCursor() {
+            ringX += (mouseX - ringX) * 0.2;
+            ringY += (mouseY - ringY) * 0.2;
+            cursorRing.style.transform = `translate(${ringX}px, ${ringY}px)`;
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        document.querySelectorAll('a, button, .interactive-target').forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+        });
+    }
+
+    // --- Hero name: split into hoverable letters ---
+    document.querySelectorAll('.name-word').forEach(word => {
+        const text = word.textContent;
+        word.textContent = '';
+        text.split('').forEach(ch => {
+            const span = document.createElement('span');
+            span.className = 'letter';
+            span.textContent = ch === ' ' ? '\u00A0' : ch;
+            word.appendChild(span);
+        });
+    });
+
+    // --- Project image tooltip that follows the cursor ---
+    if (finePointer) {
+        document.querySelectorAll('.visual-slot').forEach(slot => {
+            const tag = slot.querySelector('.hover-tag');
+            if (!tag) return;
+            slot.addEventListener('mousemove', (e) => {
+                const rect = slot.getBoundingClientRect();
+                tag.style.transform = `translate(${e.clientX - rect.left + 16}px, ${e.clientY - rect.top + 16}px)`;
+            });
+        });
+    }
+
+    // --- Scroll reveal ---
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+    }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // --- Nav active-section highlighting ---
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('section[id]');
+    const navObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            const link = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+            if (!link) return;
+            if (entry.isIntersecting) {
+                navLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+            }
+        });
+    }, { rootMargin: "-40% 0px -50% 0px" });
+    sections.forEach(s => navObserver.observe(s));
+
+    // --- Back to top ---
+    const backToTop = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > window.innerHeight * 0.8) backToTop.classList.add('visible');
+        else backToTop.classList.remove('visible');
+    }, { passive: true });
+    backToTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+
+    // --- Parallax (hero canvas + blueprint grid) ---
+    const parallaxCanvas = document.getElementById('hero-canvas');
+    const blueprintBg = document.querySelector('.blueprint-grid');
+    const baseGridOpacity = parseFloat(getComputedStyle(root).getPropertyValue('--grid-opacity')) || 0.22;
+    if (!reduceMotion) {
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            if (parallaxCanvas) {
+                const speed = parseFloat(parallaxCanvas.getAttribute('data-speed')) || 0.3;
+                parallaxCanvas.style.transform = `translateY(${scrollY * speed}px)`;
+            }
+            if (blueprintBg) {
+                blueprintBg.style.opacity = Math.max(baseGridOpacity * 0.35, baseGridOpacity - (scrollY / 2600));
+            }
+        }, { passive: true });
+    }
+
+    // --- Hero waveform canvas ---
+    const canvas = document.getElementById('hero-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, time = 0;
+    let targetMouseX = 0, targetMouseY = 0;
+
+    function resize() {
+        width = window.innerWidth; height = window.innerHeight;
+        canvas.width = width; canvas.height = height;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    targetMouseX = width / 2; targetMouseY = height / 2;
+
+    canvas.parentElement.addEventListener('mousemove', (e) => {
+        targetMouseX = e.clientX; targetMouseY = e.clientY;
+    });
+    canvas.parentElement.addEventListener('mouseleave', () => {
+        targetMouseX = width / 2; targetMouseY = height / 2;
+    });
+
+    function drawFrame() {
+        ctx.clearRect(0, 0, width, height);
+        const lines = 5;
+        const cyanRgb = hexToRgb(waveColors.cyan);
+        const amberRgb = hexToRgb(waveColors.amber);
+        const dimRgb = hexToRgb(waveColors.inkDim);
+        for (let i = 0; i < lines; i++) {
+            ctx.beginPath();
+            const alpha = 0.55 - (i * 0.09);
+            if (i === 0) ctx.strokeStyle = `rgba(${cyanRgb.r}, ${cyanRgb.g}, ${cyanRgb.b}, ${alpha})`;
+            else if (i === 1) ctx.strokeStyle = `rgba(${amberRgb.r}, ${amberRgb.g}, ${amberRgb.b}, ${alpha * 0.8})`;
+            else ctx.strokeStyle = `rgba(${dimRgb.r}, ${dimRgb.g}, ${dimRgb.b}, ${alpha * 0.6})`;
+            ctx.lineWidth = 1.5;
+
+            const yOffset = (i * 22) - ((lines * 22) / 2);
+            for (let x = 0; x <= width; x += 6) {
+                let baseWave = Math.sin((x * 0.005) + (time * (1 + i * 0.2))) * 40;
+                baseWave += Math.sin((x * 0.01) - (time * 0.8)) * 20;
+                baseWave += Math.cos((x * 0.002) + time) * 55;
+
+                let distortion = 0;
+                const distToMouseX = Math.abs(x - targetMouseX);
+                if (distToMouseX < 400) {
+                    const pullStrength = (targetMouseY - height / 2) * 0.5;
+                    distortion = Math.exp(-(distToMouseX * distToMouseX) / 20000) * pullStrength;
+                    distortion += Math.sin((distToMouseX * 0.05) - (time * 5)) * (Math.exp(-(distToMouseX * distToMouseX) / 10000) * 20);
+                }
+                const y = (height / 2) + baseWave + distortion + yOffset;
+                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+        if (!reduceMotion) {
+            time += 0.014;
+            requestAnimationFrame(drawFrame);
+        }
+    }
+    drawFrame();
+    if (reduceMotion) {
+        window.addEventListener('resize', () => drawFrame());
+    }
+
+    // --- Teleprinter typing effect ---
+    const phrases = ["MATERIALS ANALYSIS", "GEOSPATIAL & DATA VIZ", "TECHNICAL COMMUNICATION", "CROSS-FUNCTIONAL R&D"];
+    const teleEl = document.getElementById('tele-text');
+    if (reduceMotion) {
+        teleEl.textContent = phrases[0];
+    } else {
+        let pIndex = 0, charIndex = 0, deleting = false;
+        function type() {
+            const current = phrases[pIndex];
+            if (!deleting) {
+                charIndex++;
+                teleEl.textContent = current.slice(0, charIndex);
+                if (charIndex >= current.length) { deleting = true; setTimeout(type, 1500); return; }
+            } else {
+                charIndex--;
+                teleEl.textContent = current.slice(0, charIndex);
+                if (charIndex <= 0) { deleting = false; pIndex = (pIndex + 1) % phrases.length; setTimeout(type, 300); return; }
+            }
+            setTimeout(type, deleting ? 28 : 55);
+        }
+        type();
+    }
+});
+</script>
+</body>
+</html>
