@@ -134,6 +134,30 @@
         pointer-events: none;
         z-index: -1;
     }
+    /* Fine sub-grid — layered under the main grid like real drafting paper (major + minor rule) */
+    .blueprint-grid-fine {
+        position: fixed; inset: 0;
+        background-image:
+            linear-gradient(var(--line-soft) 1px, transparent 1px),
+            linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+        background-size: 11px 11px;
+        opacity: var(--grid-fine-opacity);
+        pointer-events: none;
+        z-index: -2;
+    }
+
+    /* Hero construction sketch — compass arcs, a dimension line and registration marks
+       framing the name, so the schematic motif reads as an actual drafted sheet, not just a UI accent */
+    .hero-sketch {
+        position: absolute; inset: 0; z-index: 2;
+        width: 100%; height: 100%;
+        color: var(--ink-dim);
+        opacity: 0.3;
+        pointer-events: none;
+    }
+    .hero-sketch circle, .hero-sketch path { fill: none; stroke: currentColor; stroke-width: 1.1; }
+    .hero-sketch .tick { stroke-dasharray: 2 5; }
+    [data-theme="light"] .hero-sketch { color: var(--line); opacity: 0.55; }
 
     /* Scanlines — confined to the hero, not the whole document */
     .scanlines-local {
@@ -257,12 +281,14 @@
     .nav-link.active::after, .nav-link:hover::after { transform: scaleX(1); }
     .nav-link.active { color: var(--ink); }
 
-    /* Buttons */
+    /* Buttons — a thin chrome gloss sheen rides on top, brighter in Chrome Draft (light) mode */
     .btn-schematic {
+        position: relative; overflow: hidden;
         font-family: theme('fontFamily.mono'); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
         border: 1px solid var(--line); padding: 0.85rem 1.4rem; transition: border-color 0.25s, background 0.25s, color 0.25s;
         display: inline-flex; align-items: center; gap: 0.6rem;
     }
+    .btn-schematic::before { content: ''; position: absolute; inset: 0; background: var(--gloss); pointer-events: none; }
     .btn-schematic.primary { border-color: var(--cyan); color: var(--bg); background: var(--cyan); }
     .btn-schematic.primary:hover { background: transparent; color: var(--cyan); }
     .btn-schematic.ghost { color: var(--ink-dim); }
@@ -278,8 +304,16 @@
     .theme-toggle:hover { border-color: var(--cyan); color: var(--ink); }
     .theme-toggle i { font-size: 14px; color: var(--amber); }
 
-    /* Data ticker */
+    /* Data ticker — styled like a punched paper tape (stenotype / telegraph strip) */
     .ticker-strip { border-bottom: 1px solid var(--line); background: var(--surface); overflow: hidden; position: relative; z-index: 20; }
+    .ticker-strip::before, .ticker-strip::after {
+        content: ''; position: absolute; left: 0; right: 0; height: 8px;
+        background-image: radial-gradient(circle, var(--bg) 2.3px, transparent 2.4px);
+        background-size: 18px 100%; background-position: 9px center;
+        pointer-events: none; z-index: 2;
+    }
+    .ticker-strip::before { top: 0; }
+    .ticker-strip::after { bottom: 0; }
     .ticker-track { display: flex; width: max-content; animation: tickerScroll 32s linear infinite; }
     .ticker-track span {
         font-family: theme('fontFamily.mono'); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
@@ -300,6 +334,52 @@
     .signal-divider__wave path { fill: none; stroke: var(--cyan); stroke-width: 1.25; stroke-dasharray: 5 5; animation: dividerFlow 4s linear infinite; }
     @keyframes dividerFlow { to { stroke-dashoffset: -80; } }
 
+    /* Sheet labels — a registration-mark crosshair plus a trailing dimension line,
+       like a callout on a technical drawing. Color is inherited from the text-cyan/
+       text-amber utility already on the element, via currentColor. */
+    .sheet-label { display: inline-flex; align-items: center; gap: 0.55rem; width: 100%; }
+    .sheet-label::before {
+        content: ''; width: 12px; height: 12px; flex-shrink: 0;
+        background-color: currentColor;
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 1v6M12 17v6M1 12h6M17 12h6'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 1v6M12 17v6M1 12h6M17 12h6'/%3E%3C/svg%3E");
+        -webkit-mask-size: contain; mask-size: contain;
+        -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+        -webkit-mask-position: center; mask-position: center;
+    }
+    .sheet-label::after {
+        content: ''; flex: 1 1 auto; min-width: 16px; height: 1px;
+        background: repeating-linear-gradient(to right, currentColor 0 4px, transparent 4px 9px);
+        opacity: 0.6;
+    }
+    .hero-label { display: inline-flex; align-items: center; gap: 0.5rem; }
+    .hero-label::before {
+        content: ''; width: 11px; height: 11px; flex-shrink: 0;
+        background-color: currentColor;
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 1v6M12 17v6M1 12h6M17 12h6'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 1v6M12 17v6M1 12h6M17 12h6'/%3E%3C/svg%3E");
+        -webkit-mask-size: contain; mask-size: contain;
+        -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+        -webkit-mask-position: center; mask-position: center;
+    }
+
+    /* Stat oscillator blips — a live little readout riding next to each data point */
+    .stat-wave { display: inline-block; width: 24px; height: 11px; vertical-align: middle; }
+    .stat-wave path { fill: none; stroke: var(--cyan); stroke-width: 1.25; stroke-dasharray: 4 4; animation: dividerFlow 3s linear infinite; opacity: 0.8; }
+
+    /* Radar ping — a small transmitting pulse, used near the contact call-to-action */
+    .radar-ping { position: relative; display: inline-block; width: 9px; height: 9px; margin: 0 0.7rem; flex-shrink: 0; }
+    .radar-ping::before, .radar-ping::after { content: ''; position: absolute; inset: 0; border-radius: 50%; }
+    .radar-ping::before { background: var(--cyan); opacity: 0.7; }
+    .radar-ping::after { border: 1px solid var(--cyan); animation: radarPulse 2.2s ease-out infinite; }
+    @keyframes radarPulse { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(3.4); opacity: 0; } }
+
+    @media (max-width: 380px) {
+        .signal-divider__label { font-size: 8.5px; letter-spacing: 0.07em; }
+        .signal-divider__inner { gap: 0.6rem; }
+        .signal-divider__wave { min-width: 20px; }
+    }
+
     /* Personality / diagnostics cards */
     .diagnostic-card { background: var(--surface2); border: 1px solid var(--line); border-left: 3px solid var(--cyan); padding: 2rem; }
     .diagnostic-card--warn { border-left-color: var(--amber); }
@@ -314,16 +394,33 @@
 
     /* Hero name — letters get their own hover life */
     .hero-name { display: block; }
-    .name-word { display: inline-block; white-space: pre; }
+    [data-theme="light"] .hero-name { color: var(--cyan); }
+    [data-theme="light"] .hero-tagline { color: var(--ink); }
+    .name-word { display: inline-block; }
     .letter {
         display: inline-block;
         transition: transform 0.25s cubic-bezier(0.2,1,0.3,1), color 0.25s ease, text-shadow 0.25s ease;
     }
     .letter:hover {
-        color: var(--cyan);
+        color: var(--amber);
         transform: translateY(-0.14em);
-        text-shadow: 0 0 22px rgba(var(--cyan-rgb), 0.55);
+        text-shadow: 0 0 22px rgba(var(--amber-rgb), 0.55);
     }
+
+    /* Timeline rail — a morse-style dot/dash pulse in place of a plain divider line,
+       reinforcing the telegraph/stenograph motif down the career trajectory */
+    .timeline-rail {
+        background-image: repeating-linear-gradient(
+            to bottom,
+            var(--cyan) 0px, var(--cyan) 3px,
+            transparent 3px, transparent 9px,
+            var(--cyan) 9px, var(--cyan) 21px,
+            transparent 21px, transparent 29px
+        );
+        background-size: 100% 58px;
+        animation: railFlow 3.4s linear infinite;
+    }
+    @keyframes railFlow { to { background-position: 0 58px; } }
 
     /* Project title link affordance */
     .project-title-link { text-decoration: none; }
@@ -359,6 +456,9 @@
         .tele-cursor, .tele-cursor-inline { animation: none !important; opacity: 1; }
         .ticker-track { animation: none !important; }
         .signal-divider__wave path { animation: none !important; }
+        .stat-wave path { animation: none !important; }
+        .radar-ping::after { animation: none !important; opacity: 0.5; }
+        .timeline-rail { animation: none !important; }
     }
 </style>
 </head>
@@ -367,6 +467,7 @@
 <div id="cursor-dot" class="hidden md:block"></div>
 <div id="cursor-ring" class="hidden md:block"></div>
 <div class="blueprint-grid"></div>
+<div class="blueprint-grid-fine"></div>
 <div class="blueprint-vignette"></div>
 
 <!-- NAV -->
@@ -395,7 +496,7 @@
             </svg>
             <button id="theme-toggle" class="theme-toggle interactive-target" aria-pressed="false" aria-label="Toggle color theme">
                 <i id="theme-toggle-icon" class="ph ph-sun"></i>
-                <span id="theme-toggle-label">LIGHT</span>
+                <span id="theme-toggle-label" class="hidden sm:inline">LIGHT</span>
             </button>
         </div>
     </div>
@@ -418,18 +519,28 @@
 <!-- HERO -->
 <header id="top" class="relative w-full min-h-screen flex flex-col justify-center items-center overflow-hidden">
     <canvas id="hero-canvas" class="absolute inset-0 z-0" data-speed="0.35"></canvas>
+    <svg class="hero-sketch hidden sm:block" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path d="M120 260 A160 160 0 0 1 280 100" />
+        <circle cx="120" cy="260" r="3" />
+        <path d="M90 55 V145 M45 100 H135" />
+        <circle cx="90" cy="100" r="28" />
+        <path class="tick" d="M255 565 H945" />
+        <path d="M255 553 V577 M945 553 V577" />
+        <path d="M1085 635 V705 M1050 670 H1120" />
+        <circle cx="1085" cy="670" r="22" />
+    </svg>
     <div class="scanlines-local"></div>
 
     <div class="relative z-10 text-center px-5 w-full max-w-5xl mx-auto">
         <div class="reveal">
-            <span class="font-mono text-amber text-[11px] md:text-xs tracking-[0.3em] uppercase mb-5 block">
+            <span class="hero-label font-mono text-amber text-[11px] md:text-xs tracking-[0.3em] uppercase mb-5 justify-center">
                 Signal Log // Manila, PH // 2026
             </span>
         </div>
-        <h1 class="hero-name reveal reveal-delay-1 font-display text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[0.95] mb-5 text-cyan">
-            <span class="name-word">JOBETH</span><br class="md:hidden"> <span class="name-word">DELA MERCED</span>
+        <h1 class="hero-name reveal reveal-delay-1 font-display text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[0.95] mb-5 text-ink">
+            <span class="name-word">JOBETH</span><br class="md:hidden"> <span class="name-word">DELA</span> <span class="name-word">MERCED</span>
         </h1>
-        <div class="reveal reveal-delay-2 font-display text-xl md:text-3xl text-cyan tracking-wide mb-8">
+        <div class="hero-tagline reveal reveal-delay-2 font-display text-xl md:text-3xl text-cyan tracking-wide mb-8">
             Multidisciplinary Physicist
         </div>
         <div class="reveal reveal-delay-2 font-mono text-xs md:text-sm text-ink-dim uppercase tracking-widest mb-10 h-6 flex items-center justify-center">
@@ -459,7 +570,7 @@
 <section class="pb-24 md:pb-36 px-5 md:px-6 max-w-7xl mx-auto relative z-10" id="profile">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-20">
         <div class="lg:col-span-4 reveal">
-            <div class="font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 01 // Profile</div>
+            <div class="sheet-label font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 01 // Profile</div>
             <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight text-ink">Bridging theory<br>and application.</h2>
         </div>
 
@@ -470,19 +581,19 @@
 
             <div class="grid grid-cols-2 md:grid-cols-4 gap-6 border-t border-line pt-8">
                 <div>
-                    <span class="block font-mono text-ink-dim text-[10px] uppercase mb-1.5 tracking-wider">Location</span>
+                    <span class="flex items-center gap-1 font-mono text-ink-dim text-[10px] uppercase mb-1.5 tracking-wider">Location<svg class="stat-wave" viewBox="0 0 24 11" aria-hidden="true"><path d="M0,5.5 Q3,0.5 6,5.5 T12,5.5 T18,5.5 T24,5.5" /></svg></span>
                     <span class="font-mono text-sm text-ink">Metro Manila, PH</span>
                 </div>
                 <div>
-                    <span class="block font-mono text-ink-dim text-[10px] uppercase mb-1.5 tracking-wider">Languages</span>
-                    <span class="font-mono text-sm text-ink">English (fluent) · Tagalog (native) · German (basic) · Latin (basic)</span>
+                    <span class="flex items-center gap-1 font-mono text-ink-dim text-[10px] uppercase mb-1.5 tracking-wider">Languages<svg class="stat-wave" viewBox="0 0 24 11" aria-hidden="true"><path d="M0,5.5 Q3,0.5 6,5.5 T12,5.5 T18,5.5 T24,5.5" /></svg></span>
+                    <span class="font-mono text-sm text-ink">English · Tagalog</span>
                 </div>
                 <div>
-                    <span class="block font-mono text-ink-dim text-[10px] uppercase mb-1.5 tracking-wider">Graduating</span>
+                    <span class="flex items-center gap-1 font-mono text-ink-dim text-[10px] uppercase mb-1.5 tracking-wider">Graduating<svg class="stat-wave" viewBox="0 0 24 11" aria-hidden="true"><path d="M0,5.5 Q3,0.5 6,5.5 T12,5.5 T18,5.5 T24,5.5" /></svg></span>
                     <span class="font-mono text-sm text-ink">August 2026</span>
                 </div>
                 <div>
-                    <span class="block font-mono text-ink-dim text-[10px] uppercase mb-1.5 tracking-wider">Focus</span>
+                    <span class="flex items-center gap-1 font-mono text-ink-dim text-[10px] uppercase mb-1.5 tracking-wider">Focus<svg class="stat-wave" viewBox="0 0 24 11" aria-hidden="true"><path d="M0,5.5 Q3,0.5 6,5.5 T12,5.5 T18,5.5 T24,5.5" /></svg></span>
                     <span class="font-mono text-sm text-ink">Materials · Systems · Data</span>
                 </div>
             </div>
@@ -501,13 +612,13 @@
 <!-- PERSONALITY -->
 <section class="pb-24 md:pb-32 px-5 md:px-6 max-w-7xl mx-auto relative z-10" id="personality">
     <div class="mb-14 reveal">
-        <div class="font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 02 // Operator Diagnostics</div>
+        <div class="sheet-label font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 02 // Operator Diagnostics</div>
         <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight text-ink mb-4">Running self-report<span class="tele-cursor-inline"></span></h2>
         <p class="text-ink-dim font-light max-w-xl text-base md:text-lg">The parts of the spec sheet that don't fit neatly under "skills."</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="diagnostic-card reveal">
+        <div class="diagnostic-card bracket-frame reveal">
             <div class="diagnostic-card__head"><i class="ph ph-check-circle"></i><span>Pros</span></div>
             <ul class="diagnostic-list">
                 <li><span class="diagnostic-index">01</span>Can type 77 WPM.</li>
@@ -515,7 +626,7 @@
                 <li><span class="diagnostic-index">03</span>Likes people.</li>
             </ul>
         </div>
-        <div class="diagnostic-card diagnostic-card--warn reveal reveal-delay-1">
+        <div class="diagnostic-card diagnostic-card--warn bracket-frame reveal reveal-delay-1">
             <div class="diagnostic-card__head"><i class="ph ph-warning"></i><span>Cons</span></div>
             <ul class="diagnostic-list">
                 <li><span class="diagnostic-index">01</span>Locks in hard enough to score below 0% accuracy on typing exams.</li>
@@ -539,12 +650,12 @@
 <section class="py-24 md:py-32 px-5 md:px-6 relative z-10 bg-surface border-y border-line" id="capabilities">
     <div class="max-w-7xl mx-auto">
         <div class="mb-16 reveal">
-            <div class="font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 03 // Capabilities</div>
+            <div class="sheet-label font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 03 // Capabilities</div>
             <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight text-ink">Toolkit</h2>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div class="reveal bg-surface2 border border-line p-7">
+            <div class="reveal bracket-frame bg-surface2 border border-line p-7">
                 <i class="ph ph-atom text-2xl text-cyan mb-4 block"></i>
                 <h3 class="font-display text-lg text-ink mb-4">Lab &amp; Materials Analysis</h3>
                 <div class="flex flex-wrap gap-2">
@@ -552,7 +663,7 @@
                     <span class="chip">Physical Analysis</span><span class="chip">Chemical Analysis</span><span class="chip">Gap Analysis</span>
                 </div>
             </div>
-            <div class="reveal reveal-delay-1 bg-surface2 border border-line p-7">
+            <div class="reveal reveal-delay-1 bracket-frame bg-surface2 border border-line p-7">
                 <i class="ph ph-chart-line-up text-2xl text-cyan mb-4 block"></i>
                 <h3 class="font-display text-lg text-ink mb-4">Programming &amp; Data</h3>
                 <div class="flex flex-wrap gap-2">
@@ -560,7 +671,7 @@
                     <span class="chip">HTML / CSS</span><span class="chip">Computational Methods</span>
                 </div>
             </div>
-            <div class="reveal reveal-delay-2 bg-surface2 border border-line p-7">
+            <div class="reveal reveal-delay-2 bracket-frame bg-surface2 border border-line p-7">
                 <i class="ph ph-cpu text-2xl text-cyan mb-4 block"></i>
                 <h3 class="font-display text-lg text-ink mb-4">Embedded Hardware</h3>
                 <div class="flex flex-wrap gap-2">
@@ -568,7 +679,7 @@
                     <span class="chip">Circuit Design</span><span class="chip">Sensor Integration</span>
                 </div>
             </div>
-            <div class="reveal bg-surface2 border border-line p-7">
+            <div class="reveal bracket-frame bg-surface2 border border-line p-7">
                 <i class="ph ph-stack text-2xl text-cyan mb-4 block"></i>
                 <h3 class="font-display text-lg text-ink mb-4">Production &amp; Design Tools</h3>
                 <div class="flex flex-wrap gap-2">
@@ -576,14 +687,14 @@
                     <span class="chip">DaVinci Resolve</span><span class="chip">MS Office</span><span class="chip">VS Code</span>
                 </div>
             </div>
-            <div class="reveal reveal-delay-1 bg-surface2 border border-line p-7">
+            <div class="reveal reveal-delay-1 bracket-frame bg-surface2 border border-line p-7">
                 <i class="ph ph-users-three text-2xl text-cyan mb-4 block"></i>
                 <h3 class="font-display text-lg text-ink mb-4">Process &amp; Collaboration</h3>
                 <div class="flex flex-wrap gap-2">
                     <span class="chip">Cross-Functional Teams</span><span class="chip">Project Coordination</span><span class="chip">Technical Writing</span>
                 </div>
             </div>
-            <div class="reveal reveal-delay-2 bg-surface2 border border-line p-7">
+            <div class="reveal reveal-delay-2 bracket-frame bg-surface2 border border-line p-7">
                 <i class="ph ph-translate text-2xl text-cyan mb-4 block"></i>
                 <h3 class="font-display text-lg text-ink mb-4">Languages</h3>
                 <div class="flex flex-wrap gap-2">
@@ -605,9 +716,9 @@
 <!-- PROJECTS -->
 <section class="pb-24 md:pb-32 px-5 md:px-6 max-w-7xl mx-auto relative z-10" id="projects">
     <div class="mb-20 reveal">
-        <div class="font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 04 // Research &amp; Development</div>
+        <div class="sheet-label font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 04 // Research &amp; Development</div>
         <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight text-ink">Key Projects</h2>
-        <p class="text-ink-dim font-light mt-4 max-w-xl text-sm md:text-base">These are some of the key university projects I have worked on.</p>
+        <p class="text-ink-dim font-light mt-4 max-w-xl text-sm md:text-base">These are projects I worked on in my University.</p>
     </div>
 
     <div class="space-y-28 md:space-y-32">
@@ -656,7 +767,7 @@
             </div>
             <div class="lg:col-span-7 reveal reveal-delay-1 order-2">
                 <a href="https://drive.google.com/drive/folders/179aT2DTkeTuIGFnqay83uovloHhZO5Mp?usp=sharing" target="_blank" rel="noopener" class="visual-slot bracket-frame interactive-target" aria-label="Open the Biodegradable Cleaning Mats write-up">
-                    <img src="assets/projects/banana_fiber_preview.jpg" alt="PATATE 2026 Submission of Biodegradable Cleaning Mats" onerror="this.classList.add('broken')">
+                    <img src="assets/projects/banana_fiber_preview.jpg" alt="Microscopic imaging of banana fiber cleaning mat" onerror="this.classList.add('broken')">
                     <span class="hover-tag" aria-hidden="true">heyyy, click me →</span>
                 </a>
             </div>
@@ -665,14 +776,14 @@
         <!-- Project 3 -->
         <div class="project-card group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center interactive-target">
             <div class="lg:col-span-7 reveal order-2 lg:order-1">
-                <a href="#add-your-link-wap-prototype" target="_blank" rel="noopener" class="visual-slot bracket-frame interactive-target" aria-label="Open the W.A.P. Prototype write-up">
+                <a href="https://drive.google.com/drive/folders/1AOMnoIYVVM_3coxaaFiTNTHyyJcVTvNS?usp=drive_link" target="_blank" rel="noopener" class="visual-slot bracket-frame interactive-target" aria-label="Open the W.A.P. Prototype write-up">
                     <img src="assets/projects/wap_preview.jpg" alt="W.A.P. Arduino-based weather monitoring prototype" onerror="this.classList.add('broken')">
                     <span class="hover-tag" aria-hidden="true">check the specs →</span>
                 </a>
             </div>
             <div class="lg:col-span-5 reveal reveal-delay-1 order-1 lg:order-2">
                 <div class="font-mono text-cyan text-xs mb-4 tracking-wider uppercase">2025 // Hardware &amp; IoT</div>
-                <a href="#add-your-link-wap-prototype" target="_blank" rel="noopener" class="project-title-link interactive-target inline-block">
+                <a href="https://drive.google.com/drive/folders/1AOMnoIYVVM_3coxaaFiTNTHyyJcVTvNS?usp=drive_link" target="_blank" rel="noopener" class="project-title-link interactive-target inline-block">
                     <h3 class="font-display text-2xl md:text-3xl font-bold mb-4 text-ink inline-flex items-center gap-2">
                         W.A.P. Prototype
                         <i class="ph ph-arrow-up-right arrow-hint text-xl opacity-0"></i>
@@ -701,12 +812,12 @@
 <!-- TIMELINE -->
 <section class="pb-24 md:pb-32 px-5 md:px-6 max-w-4xl mx-auto relative z-10" id="timeline">
     <div class="mb-16 text-center reveal">
-        <div class="font-mono text-cyan text-xs tracking-widest uppercase mb-3">Sheet 05 // Career Trajectory</div>
+        <div class="hero-label font-mono text-cyan text-xs tracking-widest uppercase mb-3">Sheet 05 // Career Trajectory</div>
         <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight text-ink">Experience</h2>
     </div>
 
     <div class="relative border-l border-line ml-3 md:ml-0 md:border-none space-y-12">
-        <div class="hidden md:block absolute top-0 bottom-0 left-1/2 -translate-x-px w-[1px] bg-line z-0"></div>
+        <div class="hidden md:block timeline-rail absolute top-0 bottom-0 left-1/2 -translate-x-px w-[2px] z-0"></div>
 
         <!-- Item 1 -->
         <div class="relative md:grid md:grid-cols-2 gap-8 items-center interactive-target reveal">
@@ -761,11 +872,11 @@
 <section class="py-24 md:py-32 px-5 md:px-6 relative z-10 bg-surface border-y border-line" id="education">
     <div class="max-w-5xl mx-auto">
         <div class="mb-16 reveal">
-            <div class="font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 06 // Education</div>
+            <div class="sheet-label font-mono text-cyan text-xs tracking-widest uppercase mb-3 border-l-2 border-cyan pl-3">Sheet 06 // Education</div>
             <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight text-ink">Education</h2>
         </div>
 
-        <div class="reveal bg-surface2 border border-line p-8 md:p-10 mb-10">
+        <div class="reveal bracket-frame bg-surface2 border border-line p-8 md:p-10 mb-10">
             <div class="flex flex-col md:flex-row md:items-baseline md:justify-between gap-2 mb-6">
                 <h3 class="font-display text-xl md:text-2xl font-bold text-ink">B.S. Applied Physics, Emphasis on Computer Science</h3>
                 <span class="font-mono text-xs text-amber tracking-wider shrink-0">August 2026</span>
@@ -812,7 +923,7 @@
 <!-- CONTACT / FOOTER -->
 <footer class="pb-24 md:pb-32 px-5 md:px-6 relative z-10" id="contact">
     <div class="max-w-4xl mx-auto text-center reveal">
-        <div class="font-mono text-cyan text-xs tracking-widest uppercase mb-3">Sheet 07 // Contact</div>
+        <div class="hero-label font-mono text-cyan text-xs tracking-widest uppercase mb-3">Sheet 07 // Contact<span class="radar-ping" aria-hidden="true"></span></div>
         <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight mb-6 text-ink">Let's talk shop.</h2>
         <p class="text-ink-dim text-base md:text-lg font-light max-w-xl mx-auto mb-10">
             Open to roles across materials analysis, embedded systems, data &amp; geospatial work, and technical communication.
@@ -849,7 +960,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const themeToggle = document.getElementById('theme-toggle');
     const themeIcon = document.getElementById('theme-toggle-icon');
     const themeLabel = document.getElementById('theme-toggle-label');
-    let waveColors = { cyan: '#5FE1E8', amber: '#FFB454', inkDim: '#93A9B7' };
+    let waveColors = { cyan: '#8FE3FF', amber: '#FF7A52', inkDim: '#A9C4DC' };
 
     function hexToRgb(hex) {
         hex = hex.replace('#', '').trim();
@@ -861,9 +972,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function refreshWaveColors() {
         const cs = getComputedStyle(root);
         waveColors = {
-            cyan: cs.getPropertyValue('--cyan').trim() || '#5FE1E8',
-            amber: cs.getPropertyValue('--amber').trim() || '#FFB454',
-            inkDim: cs.getPropertyValue('--ink-dim').trim() || '#93A9B7',
+            cyan: cs.getPropertyValue('--cyan').trim() || '#8FE3FF',
+            amber: cs.getPropertyValue('--amber').trim() || '#FF7A52',
+            inkDim: cs.getPropertyValue('--ink-dim').trim() || '#A9C4DC',
         };
     }
 
